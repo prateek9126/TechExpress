@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animal Registry — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/command-center.css">
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="paw-print" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          QR-Based Animal Registry &amp; Collar Tagging
+        </h1>
+        <p class="cc-page-sub">Authorized veterinary registration, OD-series ID issuance, QR collar generation &amp; tag replacement (animals.json)</p>
+      </div>
+      <div class="cc-toolbar">
+        <a href="passport.html" class="btn"><i data-lucide="qr-code"></i> Scan QR Tag</a>
+        <button type="button" id="open-reg-modal-btn" class="btn btn-navy"><i data-lucide="plus"></i> Register New Animal</button>
+      </div>
+    </div>
+
+    <!-- 5 KPI Cards -->
+    <section class="cc-kpi-grid">
+      <div class="cc-kpi-card">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Total Registered</span>
+          <span class="cc-kpi-icon"><i data-lucide="paw-print"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="reg-kpi-total">&mdash;</div>
+        <div class="cc-kpi-meta">Active OD-Tagged Passports</div>
+      </div>
+      <div class="cc-kpi-card green">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Vaccinated</span>
+          <span class="cc-kpi-icon"><i data-lucide="syringe"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="reg-kpi-vaccinated">&mdash;</div>
+        <div class="cc-kpi-meta">Valid ARV Immunization</div>
+      </div>
+      <div class="cc-kpi-card red">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Unvaccinated</span>
+          <span class="cc-kpi-icon"><i data-lucide="shield-alert"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="reg-kpi-unvaccinated">&mdash;</div>
+        <div class="cc-kpi-meta">Priority ARV Needed</div>
+      </div>
+      <div class="cc-kpi-card teal">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Sterilized (ABC)</span>
+          <span class="cc-kpi-icon"><i data-lucide="heart-pulse"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="reg-kpi-sterilized">&mdash;</div>
+        <div class="cc-kpi-meta">ABC / V-Notch Verified</div>
+      </div>
+      <div class="cc-kpi-card orange">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Upcoming Boosters</span>
+          <span class="cc-kpi-icon"><i data-lucide="calendar-clock"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="reg-kpi-upcoming">&mdash;</div>
+        <div class="cc-kpi-meta">Due Within 45 Days</div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="cc-panel" style="margin-bottom:14px;">
+      <div class="cc-panel-body" style="padding:12px 16px;">
+        <div class="cc-toolbar" style="justify-content:space-between;">
+          <div class="cc-toolbar">
+            <input type="text" id="reg-search" class="input" style="width:230px;" placeholder="Search ID (OD-BMC-...), Name, Breed...">
+            <select id="reg-city" class="select" style="width:auto;">
+              <option value="ALL">City: All ULBs</option>
+              <option value="Bhubaneswar">Bhubaneswar</option>
+              <option value="Cuttack">Cuttack</option>
+              <option value="Puri">Puri</option>
+              <option value="Sambalpur">Sambalpur</option>
+              <option value="Rourkela">Rourkela</option>
+            </select>
+            <input type="text" id="reg-ward" class="input" style="width:155px;" placeholder="Filter Ward (e.g. Ward 24)">
+            <select id="reg-vax" class="select" style="width:auto;">
+              <option value="ALL">Vaccination: All</option>
+              <option value="Vaccinated">Vaccinated</option>
+              <option value="Unvaccinated">Unvaccinated</option>
+              <option value="Upcoming">Upcoming / Due Soon</option>
+            </select>
+            <select id="reg-abc" class="select" style="width:auto;">
+              <option value="ALL">Sterilization: All</option>
+              <option value="Sterilized">Sterilized</option>
+              <option value="Pending">Pending</option>
+            </select>
+            <button type="button" id="reg-apply-btn" class="btn btn-navy"><i data-lucide="filter"></i> Apply</button>
+            <button type="button" id="reg-reset-btn" class="btn"><i data-lucide="rotate-ccw"></i> Reset</button>
+          </div>
+          <span class="status-badge status-navy" id="reg-count-badge">0 Records</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Searchable Animal Records Table -->
+    <section class="cc-panel">
+      <div class="table-wrap">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Animal ID</th>
+              <th>Name &amp; Species / Breed</th>
+              <th>City &amp; Ward</th>
+              <th>Vaccination Status</th>
+              <th>Next Vaccination</th>
+              <th>Sterilization</th>
+              <th>Vet Verification</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reg-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Register New Animal Modal (Authorized Vet Only) -->
+  <div class="cc-modal-backdrop" id="reg-modal">
+    <div class="cc-modal">
+      <div class="cc-panel-header">
+        <h3 class="cc-panel-title"><i data-lucide="paw-print"></i> Register New Animal (Veterinary Officer Only)</h3>
+        <button type="button" class="btn btn-xs" id="reg-modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="reg-create-form" class="cc-panel-body">
+        <div id="reg-vet-auth-notice" style="margin-bottom:10px;"></div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="new-name">Animal Name / Identifier *</label>
+            <input type="text" id="new-name" name="name" class="input" placeholder="e.g., Sheru (Ward 24)" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-tag">Animal ID (Auto OD-ULB-0000X if blank)</label>
+            <input type="text" id="new-tag" name="tagId" class="input" placeholder="Auto-generated OD-BMC-0000X">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-species">Species *</label>
+            <select id="new-species" name="species" class="select">
+              <option value="Canine">Canine (Dog)</option>
+              <option value="Feline">Feline (Cat)</option>
+              <option value="Bovine">Bovine (Community Cattle)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-breed">Breed *</label>
+            <input type="text" id="new-breed" name="breed" class="input" value="Indian Pariah" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-gender">Gender</label>
+            <select id="new-gender" name="gender" class="select">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-age">Estimated Age</label>
+            <input type="text" id="new-age" name="approxAge" class="input" value="2 Years">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-ulb">City (Odisha ULB) *</label>
+            <select id="new-ulb" name="ulb" class="select" required>
+              <option value="Bhubaneswar">Bhubaneswar</option>
+              <option value="Cuttack">Cuttack</option>
+              <option value="Puri">Puri</option>
+              <option value="Sambalpur">Sambalpur</option>
+              <option value="Rourkela">Rourkela</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-ward">Ward &amp; Locality *</label>
+            <input type="text" id="new-ward" name="ward" class="input" placeholder="Ward 24 — Saheed Nagar" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-arv">Vaccination Status</label>
+            <select id="new-arv" name="arvStatus" class="select">
+              <option value="Vaccinated">Vaccinated</option>
+              <option value="Due Soon">Due Soon</option>
+              <option value="Unvaccinated">Unvaccinated</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-abc">Sterilization Status</label>
+            <select id="new-abc" name="abcStatus" class="select">
+              <option value="Sterilized">Sterilized (V-Notched)</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-lat">Voluntary Intake Lat (Optional)</label>
+            <input type="number" step="0.0001" id="new-lat" name="lat" class="input" placeholder="20.2961">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="new-lng">Voluntary Intake Lng (Optional)</label>
+            <input type="number" step="0.0001" id="new-lng" name="lng" class="input" placeholder="85.8245">
+          </div>
+          <div class="form-field full">
+            <label class="form-label" for="new-photo">Animal Photograph (Multer Upload)</label>
+            <input type="file" id="new-photo" name="photo" accept="image/*" class="input">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+          <button type="button" class="btn" id="reg-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-navy"><i data-lucide="qr-code"></i> Register &amp; Generate QR Tag</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- QR Collar Tag Preview & Replace Modal -->
+  <div class="cc-modal-backdrop" id="qr-tag-modal">
+    <div class="cc-modal" style="max-width:440px;">
+      <div class="cc-panel-header">
+        <h3 class="cc-panel-title" id="qr-modal-title">Physical QR Collar Tag</h3>
+        <button type="button" class="btn btn-xs" id="qr-modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="cc-panel-body" id="qr-modal-body" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/registry.js"></script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Verification — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/command-center.css">
+  <style>
+    .ai-pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      padding: 14px 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .ai-step {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 155px;
+      position: relative;
+    }
+    .ai-step:not(:last-child)::after {
+      content: "";
+      flex: 1;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--border-light);
+      margin: 0 10px;
+      transition: background var(--transition-base);
+    }
+    .ai-step.done:not(:last-child)::after {
+      background: var(--status-green);
+    }
+    .ai-step.active:not(:last-child)::after {
+      background: var(--teal-500);
+    }
+    .ai-step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--border-thin);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all var(--transition-base);
+    }
+    .ai-step-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: color var(--transition-fast);
+    }
+    .ai-step.active .ai-step-num {
+      border-color: var(--teal-600);
+      background: var(--navy-900);
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.16);
+    }
+    .ai-step.active .ai-step-label {
+      color: var(--navy-900);
+    }
+    .ai-step.done .ai-step-num {
+      border-color: var(--status-green);
+      background: var(--status-green);
+      color: #ffffff;
+    }
+    .ai-step.done .ai-step-label {
+      color: var(--status-green);
+    }
+
+    .ai-stage-box {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: #061324;
+      border: 1px solid var(--border-thin);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-color var(--transition-fast);
+    }
+    .ai-stage-box.dragover {
+      border: 2px dashed var(--teal-500);
+    }
+    .ai-stage-box img,
+    .ai-stage-box video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .ai-overlay-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .ai-scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #14b8a6, #2dd4bf, #14b8a6, transparent);
+      box-shadow: 0 0 14px rgba(20, 184, 166, 0.85);
+      display: none;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .ai-stage-box.scanning .ai-scan-beam {
+      display: block;
+      animation: ccScanBeam 1.6s ease-in-out infinite;
+    }
+    .ai-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .ai-metric-box {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+    }
+    .ai-match-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all var(--transition-fast);
+    }
+    .ai-match-card:hover {
+      border-color: var(--border-thin);
+      background: var(--bg-surface);
+    }
+    .ai-match-card.selected {
+      border-color: var(--teal-600);
+      background: var(--teal-50);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
+    }
+    @media (max-width: 640px) {
+      .ai-metrics-row { grid-template-columns: 1fr; }
+      .ai-stage-box { height: 270px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="scan-search" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          AI Verification &amp; Animal Recognition Workspace
+        </h1>
+        <p class="cc-page-sub">Client-side TensorFlow.js COCO-SSD detection, 24-dim visual feature similarity &amp; officer verification</p>
+      </div>
+      <div class="cc-toolbar">
+        <span class="status-badge status-orange"><i data-lucide="flask-conical"></i> EXPERIMENTAL AI MODULE</span>
+        <span class="status-badge status-navy" id="tf-model-status"><i data-lucide="cpu"></i> TF.js Model: Standby</span>
+      </div>
+    </div>
+
+    <!-- Clinical Guardrail Banner -->
+    <section class="cc-callout danger">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <i data-lucide="alert-octagon" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span><strong>CLINICAL &amp; EXPERIMENTAL GUARDRAIL:</strong> AI detection uses TensorFlow.js (COCO-SSD) and visual color-spatial similarity to assist field officers. <strong>AI cannot diagnose rabies or medical illness from photographs</strong>; manual veterinary or officer verification is mandatory.</span>
+      </div>
+    </section>
+
+    <!-- 5-Step Horizontal Verification Progress Bar -->
+    <section class="ai-pipeline" id="ai-pipeline" aria-label="Verification Progress">
+      <div class="ai-step active" data-step="1">
+        <span class="ai-step-num">1</span>
+        <span class="ai-step-label">Image Received</span>
+      </div>
+      <div class="ai-step" data-step="2">
+        <span class="ai-step-num">2</span>
+        <span class="ai-step-label">Animal Detected</span>
+      </div>
+      <div class="ai-step" data-step="3">
+        <span class="ai-step-num">3</span>
+        <span class="ai-step-label">AI Analyzing</span>
+      </div>
+      <div class="ai-step" data-step="4">
+        <span class="ai-step-num">4</span>
+        <span class="ai-step-label">Possible Match Found</span>
+      </div>
+      <div class="ai-step" data-step="5">
+        <span class="ai-step-num">5</span>
+        <span class="ai-step-label">Officer Verification</span>
+      </div>
+    </section>
+
+    <!-- Two-Column AI Verification Workspace -->
+    <section class="cc-grid-equal" style="align-items:start;">
+      <!-- LEFT PANEL: Large Visual Capture & Bounding Box Preview -->
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="aperture"></i> Visual Capture &amp; Bounding Box Detection</h2>
+          <div class="cc-toolbar">
+            <button type="button" id="ai-cam-toggle" class="btn btn-xs"><i data-lucide="camera"></i> Camera Preview</button>
+            <button type="button" id="ai-fullscreen-btn" class="btn btn-xs"><i data-lucide="maximize-2"></i> Fullscreen</button>
+          </div>
+        </div>
+        <div class="cc-panel-body">
+          <div class="ai-stage-box" id="ai-stage-box" title="Drop an image here or click Upload Image">
+            <div class="ai-scan-beam"></div>
+            <img id="ai-preview-img" src="assets/images/passport-dog-1.jpg" alt="Animal verification preview">
+            <video id="ai-preview-video" autoplay playsinline muted style="display:none;"></video>
+            <canvas id="ai-overlay-canvas" class="ai-overlay-canvas"></canvas>
+          </div>
+
+          <div class="ai-metrics-row">
+            <div class="ai-metric-box">
+              <div class="pp-meta-label">Detection Confidence</div>
+              <div style="font-size:18px;font-weight:800;color:var(--navy-900);font-variant-numeric:tabular-nums;" id="ai-det-conf">&mdash;</div>
+            </div>
+            <div class="ai-metric-box">
+              <div class="pp-meta-label">Animal Count</div>
+              <div style="font-size:18px;font-weight:800;color:var(--navy-900);font-variant-numeric:tabular-nums;" id="ai-det-count">0</div>
+            </div>
+            <div class="ai-metric-box">
+              <div class="pp-meta-label">Detected Class</div>
+              <div style="font-size:18px;font-weight:800;color:var(--navy-900);" id="ai-det-species">&mdash;</div>
+            </div>
+          </div>
+
+          <div class="cc-toolbar" style="justify-content:space-between;margin-bottom:12px;">
+            <div class="cc-toolbar">
+              <label class="btn" for="ai-upload-input" style="cursor:pointer;">
+                <i data-lucide="upload"></i> Upload / Drop Image
+                <input type="file" id="ai-upload-input" accept="image/*" style="display:none;">
+              </label>
+              <button type="button" id="ai-capture-btn" class="btn btn-teal" style="display:none;"><i data-lucide="aperture"></i> Capture Frame</button>
+            </div>
+            <button type="button" id="ai-run-btn" class="btn btn-navy"><i data-lucide="play"></i> Run AI Analysis</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border-light);padding-top:10px;">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">
+              Sample Field Images (Quick Test):
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs ai-sample-img-btn" data-src="assets/images/passport-dog-1.jpg" data-qr="OD-BMC-00001">Sample 1 (OD-BMC-00001)</button>
+              <button type="button" class="btn btn-xs ai-sample-img-btn" data-src="assets/images/hero-community-dog.jpg" data-qr="OD-BMC-00002">Sample 2 (OD-BMC-00002)</button>
+              <button type="button" class="btn btn-xs ai-sample-img-btn" data-src="assets/images/vet-care.jpg" data-qr="OD-PURI-00005">Sample 3 (OD-PURI-00005)</button>
+              <button type="button" class="btn btn-xs ai-sample-img-btn" data-src="assets/images/rescue-team.jpg" data-qr="OD-RMC-00007">Sample 4 (OD-RMC-00007)</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- RIGHT PANEL: AI Recognition Analysis, Matches, Vaccination History, Manual Verification -->
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="brain-circuit"></i> AI Animal Recognition Analysis</h2>
+          <span class="status-badge status-orange" id="ai-verdict-badge">Awaiting Analysis</span>
+        </div>
+        <div class="cc-panel-body">
+          <div class="table-wrap" style="margin-bottom:14px;border:1px solid var(--border-light);border-radius:var(--radius-sm);">
+            <table class="cc-table">
+              <tbody>
+                <tr>
+                  <th style="width:185px;">Detected Species</th>
+                  <td id="ai-r-species">Run AI Analysis to detect dog or cat</td>
+                </tr>
+                <tr>
+                  <th>Visual Characteristics</th>
+                  <td id="ai-r-traits">Dominant coat tone &amp; visual features extracted upon analysis</td>
+                </tr>
+                <tr>
+                  <th>QR Identity Match</th>
+                  <td>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                      <input type="text" id="ai-qr-input" class="input" style="width:170px;" placeholder="Optional Tag ID (OD-...)">
+                      <span id="ai-qr-match-status" style="font-size:11.5px;color:var(--text-muted);">No QR override entered</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 style="font-size:12px;font-weight:800;color:var(--navy-900);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:8px;">
+            Possible Registered Animal Matches (Cosine Similarity)
+          </h3>
+          <div id="ai-candidates-list" style="margin-bottom:14px;">
+            <div style="font-size:12px;color:var(--text-muted);padding:12px;border:1px solid var(--border-light);border-radius:var(--radius-sm);background:var(--bg-subtle);">
+              Click <strong>Run AI Analysis</strong> to compare image features against registered animals in <code>animals.json</code>.
+            </div>
+          </div>
+
+          <h3 style="font-size:12px;font-weight:800;color:var(--navy-900);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:8px;">
+            Vaccination Records of Selected Candidate
+          </h3>
+          <div class="table-wrap" style="margin-bottom:14px;border:1px solid var(--border-light);border-radius:var(--radius-sm);">
+            <table class="cc-table">
+              <thead>
+                <tr><th>Tag ID</th><th>Vaccine</th><th>Date</th><th>Next Due</th><th>Status</th></tr>
+              </thead>
+              <tbody id="ai-cand-vax-tbody">
+                <tr><td colspan="5" style="color:var(--text-muted);text-align:center;">Select a candidate match above to view vaccination history.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-field">
+              <label class="form-label" for="ai-log-ulb">ULB Jurisdiction</label>
+              <select id="ai-log-ulb" class="select">
+                <option value="Bhubaneswar">Bhubaneswar</option>
+                <option value="Cuttack">Cuttack</option>
+                <option value="Puri">Puri</option>
+                <option value="Sambalpur">Sambalpur</option>
+                <option value="Rourkela">Rourkela</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="ai-log-ward">Observed Ward / Locality</label>
+              <input type="text" id="ai-log-ward" class="input" value="Ward 24 — Saheed Nagar">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="ai-confirm-btn" class="btn btn-green"><i data-lucide="check-circle-2"></i> Confirm Identity Match (Manual Verification)</button>
+            <button type="button" id="ai-flag-btn" class="btn btn-red"><i data-lucide="flag"></i> Flag for Urgent Field Review</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Sightings Verification Queue -->
+    <section class="cc-panel">
+      <div class="cc-panel-header">
+        <h2 class="cc-panel-title"><i data-lucide="database"></i> Persisted AI Verification &amp; Sightings Log (sightings.json)</h2>
+        <span class="status-badge status-navy" id="ai-queue-count">0 Sightings</span>
+      </div>
+      <div class="table-wrap">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Matched ID &amp; Ward</th>
+              <th>Detected Species / Count</th>
+              <th>Confidence / Similarity</th>
+              <th>Characteristics</th>
+              <th>Status</th>
+              <th>Officer Action</th>
+            </tr>
+          </thead>
+          <tbody id="ai-sightings-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Screen Preview Modal -->
+  <div class="cc-modal-backdrop" id="ai-fullscreen-modal">
+    <div class="cc-modal" style="max-width:880px;">
+      <div class="cc-panel-header">
+        <h3 class="cc-panel-title"><i data-lucide="maximize-2"></i> Full-Screen Animal Detection Preview</h3>
+        <button type="button" class="btn btn-xs" id="ai-fs-close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="cc-panel-body" style="background:#061324;text-align:center;">
+        <canvas id="ai-fs-canvas" style="max-width:100%;max-height:72vh;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/ai-verification.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predictive Analytics &amp; Risk Model — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/command-center.css">
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="bar-chart-3" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          Predictive Population Forecasting &amp; Zoonotic Risk Analytics
+        </h1>
+        <p class="cc-page-sub">Transparent ward-level risk scoring &amp; 3 / 6 / 12-month statistical forecasting (Chart.js &bull; Local JSON Store)</p>
+      </div>
+      <div class="cc-toolbar">
+        <span class="status-badge status-orange"><i data-lucide="flask-conical"></i> EXPERIMENTAL FORECAST &bull; SIMULATED BASELINE</span>
+        <select id="an-ulb-filter" class="select" style="width:auto;">
+          <option value="ALL">All Odisha ULBs</option>
+          <option value="Bhubaneswar">Bhubaneswar</option>
+          <option value="Cuttack">Cuttack</option>
+          <option value="Puri">Puri</option>
+          <option value="Sambalpur">Sambalpur</option>
+          <option value="Rourkela">Rourkela</option>
+        </select>
+        <button type="button" id="an-export-csv" class="btn btn-navy"><i data-lucide="download"></i> Export Risk CSV</button>
+      </div>
+    </div>
+
+    <!-- Transparent Formula & Forecast Strip -->
+    <section class="cc-callout" style="border-left-color:var(--navy-900);">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <i data-lucide="calculator" style="width:16px;height:16px;color:var(--teal-600);"></i>
+        <strong>TRANSPARENT ZOONOTIC RISK FORMULA:</strong>
+        <code style="font-family:var(--font-mono);font-size:11.5px;background:var(--bg-subtle);padding:2px 6px;border-radius:4px;border:1px solid var(--border-light);">0.25&times;Bites + 0.25&times;DiseaseIncidents + 0.25&times;VaccinationGap + 0.15&times;StrayDensity + 0.10&times;RecentFreq</code>
+        <span class="status-badge status-green">Low: 0&ndash;39</span>
+        <span class="status-badge status-orange">Moderate: 40&ndash;64</span>
+        <span class="status-badge status-red">High: 65&ndash;100</span>
+      </div>
+      <div style="color:var(--text-muted);font-size:12px;" id="an-forecast-method">Loading statistical model...</div>
+    </section>
+
+    <!-- 3 / 6 / 12 Month Forecast Summary Cards -->
+    <section class="cc-kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+      <div class="cc-kpi-card">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Current Est. Population</span>
+          <span class="cc-kpi-icon"><i data-lucide="users"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="fc-curr">&mdash;</div>
+        <div class="cc-kpi-meta" id="fc-abc-rate">ABC Coverage: &mdash;</div>
+      </div>
+      <div class="cc-kpi-card teal">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">+3 Month Forecast</span>
+          <span class="cc-kpi-icon"><i data-lucide="trending-up"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="fc-3m">&mdash;</div>
+        <div class="cc-kpi-meta" id="fc-3m-acc">Accelerated ABC: &mdash;</div>
+      </div>
+      <div class="cc-kpi-card orange">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">+6 Month Forecast</span>
+          <span class="cc-kpi-icon"><i data-lucide="line-chart"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="fc-6m">&mdash;</div>
+        <div class="cc-kpi-meta" id="fc-6m-acc">Accelerated ABC: &mdash;</div>
+      </div>
+      <div class="cc-kpi-card green">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">+12 Month Forecast</span>
+          <span class="cc-kpi-icon"><i data-lucide="shield-check"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="fc-12m">&mdash;</div>
+        <div class="cc-kpi-meta" id="fc-12m-acc">Accelerated ABC: &mdash;</div>
+      </div>
+    </section>
+
+    <!-- Chart.js Row 1: Population Forecast + Transparent Ward Risk Breakdown -->
+    <section class="cc-grid-equal">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="trending-up"></i> Stray Population Forecast (3, 6 &amp; 12 Months) [SIMULATED]</h2>
+          <span class="status-badge status-orange">OLS Statistical Model</span>
+        </div>
+        <div class="cc-panel-body">
+          <div style="height:260px;"><canvas id="chart-forecast"></canvas></div>
+        </div>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="layers"></i> Ward Zoonotic Risk Factor Breakdown (Stacked)</h2>
+          <span class="status-badge status-navy">Transparent Weights</span>
+        </div>
+        <div class="cc-panel-body">
+          <div style="height:260px;"><canvas id="chart-risk-factors"></canvas></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Chart.js Row 2: ULB Comparison + Bite/Vaccination Trend -->
+    <section class="cc-grid-equal">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="bar-chart-2"></i> ULB Population vs Sterilized &amp; Vaccinated [DEMO]</h2>
+        </div>
+        <div class="cc-panel-body">
+          <div style="height:250px;"><canvas id="chart-ulb-bar"></canvas></div>
+        </div>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="activity"></i> Monthly ARV Doses vs Bite Alerts [DEMO]</h2>
+        </div>
+        <div class="cc-panel-body">
+          <div style="height:250px;"><canvas id="chart-ops-trend"></canvas></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Transparent Ward-Wise Risk Audit Table -->
+    <section class="cc-panel">
+      <div class="cc-panel-header">
+        <h2 class="cc-panel-title"><i data-lucide="table"></i> Transparent Ward-Wise Zoonotic Risk Matrix</h2>
+        <span class="status-badge status-navy" id="an-ward-count">0 Wards</span>
+      </div>
+      <div class="table-wrap">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>ULB &amp; Ward</th>
+              <th>Bites (30d)</th>
+              <th>Suspected Disease</th>
+              <th>Vax Coverage</th>
+              <th>Stray Count</th>
+              <th>Recent (7d)</th>
+              <th>Weighted Sub-Scores (B/D/V/S/F)</th>
+              <th>Risk Score &amp; Tier</th>
+            </tr>
+          </thead>
+          <tbody id="an-wards-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/analytics.js"></script>
+</body>
+</html>

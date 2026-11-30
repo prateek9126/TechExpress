@@ -1,0 +1,29 @@
+{
+  "name": "pawrakshak-ai-command-center",
+  "version": "2.0.0",
+  "description": "PawRakshak AI – Stray Animal Population Management and Zoonotic Risk Surveillance System for Odisha ULBs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "odisha",
+    "ulb",
+    "stray-animal",
+    "zoonotic",
+    "surveillance",
+    "express",
+    "leaflet"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4",
+    "uuid": "^11.0.5"
+  }
+}

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Animal Passport &amp; QR Scanner — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/command-center.css">
+  <style>
+    .pp-two-col {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+    .pp-scanner-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .pp-id-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .pp-id-banner {
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 3px solid var(--teal-500);
+    }
+    .pp-photo-frame {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      margin-bottom: 12px;
+      background: #0f172a;
+    }
+    .pp-photo-frame img {
+      width: 100%;
+      height: 225px;
+      object-fit: cover;
+      display: block;
+    }
+    .pp-photo-overlay {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .pp-reminder-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: var(--teal-50);
+      border-left: 4px solid var(--teal-600);
+      margin-bottom: 14px;
+    }
+    .pp-reminder-box.due {
+      background: #fff7ed;
+      border-color: var(--status-orange-border);
+      border-left-color: var(--status-orange);
+    }
+    .pp-reminder-box.unvax {
+      background: #fef2f2;
+      border-color: var(--status-red-border);
+      border-left-color: var(--status-red);
+    }
+    .pp-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pp-meta-cell {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .pp-meta-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .pp-meta-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+    #html5-qr-reader {
+      width: 100%;
+      border: 1px solid var(--border-thin);
+      border-radius: var(--radius-md);
+      background: #0f172a;
+      min-height: 190px;
+      overflow: hidden;
+    }
+    @media (max-width: 960px) {
+      .pp-two-col, .pp-scanner-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .pp-meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="qr-code" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          Digital Animal Healthcare Passport
+        </h1>
+        <p class="cc-page-sub">Scan physical QR collar tags via camera or image file to verify immunization, sterilization &amp; medical history</p>
+      </div>
+      <div class="cc-toolbar">
+        <input type="text" id="pp-search-input" class="input" style="width:210px;" placeholder="Enter ID (e.g. OD-BMC-00001)">
+        <button type="button" id="pp-search-btn" class="btn btn-navy"><i data-lucide="search"></i> Open Passport</button>
+        <a href="registry.html" class="btn"><i data-lucide="arrow-left"></i> Registry</a>
+      </div>
+    </div>
+
+    <!-- Citizen Safety Advisory Banner -->
+    <section class="cc-callout warning">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <i data-lucide="shield-alert" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span><strong>CITIZEN SAFETY ADVISORY:</strong> Do not approach, touch, feed by hand, or corner unfamiliar, injured, or aggressive stray animals. Maintain a safe distance when scanning QR collar tags.</span>
+      </div>
+      <button type="button" id="pp-top-injury-btn" class="btn btn-orange btn-xs"><i data-lucide="alert-triangle"></i> Report Injury or Illness</button>
+    </section>
+
+    <!-- HTML5-QRCode Scanner Panel -->
+    <section class="cc-panel" style="margin-bottom:16px;">
+      <div class="cc-panel-header">
+        <h2 class="cc-panel-title"><i data-lucide="scan-line"></i> QR Collar Scanner (Camera &amp; Image Decode)</h2>
+        <div class="cc-toolbar">
+          <button type="button" id="pp-start-cam-btn" class="btn btn-navy btn-xs"><i data-lucide="camera"></i> Start Camera Scan</button>
+          <button type="button" id="pp-stop-cam-btn" class="btn btn-xs" style="display:none;"><i data-lucide="video-off"></i> Stop Camera</button>
+          <label class="btn btn-xs" for="pp-qr-file" style="cursor:pointer;">
+            <i data-lucide="image"></i> Scan QR Image File
+            <input type="file" id="pp-qr-file" accept="image/*" style="display:none;">
+          </label>
+          <button type="button" id="pp-sim-scan-btn" class="btn btn-teal btn-xs"><i data-lucide="sparkles"></i> Simulate Scan</button>
+        </div>
+      </div>
+      <div class="cc-panel-body pp-scanner-grid">
+        <div id="html5-qr-reader"></div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--navy-900);margin-bottom:4px;">
+            Quick-Load Registered Odisha Passports (Demo Tags)
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+            Scanning a collar QR code decodes its public passport URL and displays the verified Digital Healthcare Identity Card below.
+          </p>
+          <div id="pp-presets" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <div id="pp-replaced-notice" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Digital Healthcare Identity Card -->
+    <section class="pp-two-col">
+      <!-- LEFT CARD: Healthcare Identity Card (Photo, ID, QR, Status, Download/Print) -->
+      <article class="pp-id-card">
+        <div class="pp-id-banner">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;color:var(--teal-400,#2dd4bf);"></i>
+            <div>
+              <div style="font-size:10px;font-weight:700;letter-spacing:0.06em;opacity:0.85;text-transform:uppercase;">Odisha ULB Animal Health ID</div>
+              <div style="font-size:14px;font-weight:800;font-family:var(--font-mono);" id="pp-left-id">OD-BMC-00001</div>
+            </div>
+          </div>
+          <span class="status-badge status-teal">QR PASSPORT</span>
+        </div>
+        <div class="cc-panel-body" id="pp-left-panel" style="text-align:center;">
+          <div class="skeleton" style="width:100%;height:220px;margin-bottom:10px;"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line" style="width:65%;"></div>
+        </div>
+      </article>
+
+      <!-- RIGHT PANEL: Clinical Profile, Vet Verification, Next Vax Reminder, Vax History, Medical Timeline -->
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="stethoscope"></i> Clinical Profile, Verification &amp; Medical Timeline</h2>
+          <div class="cc-toolbar">
+            <button type="button" id="pp-add-med-btn" class="btn btn-navy btn-xs"><i data-lucide="file-plus"></i> Update Medical Record (Vet)</button>
+            <button type="button" id="pp-report-btn" class="btn btn-red btn-xs"><i data-lucide="siren"></i> Report Injury or Illness</button>
+          </div>
+        </div>
+        <div class="cc-panel-body" id="pp-right-panel">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line" style="width:80%;"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Last Reported Location Map (Leaflet + OpenStreetMap Light Street View) -->
+    <section class="gis-map-shell">
+      <div class="gis-map-header">
+        <div>
+          <strong style="font-size:12.5px;color:var(--navy-900);display:flex;align-items:center;gap:6px;">
+            <i data-lucide="map-pin" style="width:15px;height:15px;color:var(--teal-600);"></i>
+            LAST VOLUNTARILY REPORTED LOCATION &mdash; OPENSTREETMAP STREET VIEW
+          </strong>
+          <div style="font-size:11px;color:var(--text-muted);">
+            Passive QR collars are NOT live GPS trackers. Location updates only when a citizen or field officer voluntarily submits a sighting.
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div class="gis-legend">
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#15803d;"></span> Vaccinated</span>
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#c2410c;"></span> Due / Observation</span>
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#b91c1c;"></span> Unvaccinated</span>
+          </div>
+          <button type="button" id="pp-open-sighting-btn" class="btn btn-navy btn-xs"><i data-lucide="plus"></i> Submit Voluntary Sighting</button>
+        </div>
+      </div>
+      <div id="pp-leaflet-map" style="width:100%;height:380px;background:#eef2f6;"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Update Medical Record (Authorized Vet Only) -->
+  <div class="cc-modal-backdrop" id="med-modal">
+    <div class="cc-modal">
+      <div class="cc-panel-header">
+        <h3 class="cc-panel-title"><i data-lucide="stethoscope"></i> Update Veterinary Medical Record</h3>
+        <button type="button" class="btn btn-xs" id="med-modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="med-form" class="cc-panel-body">
+        <div id="med-vet-banner" style="margin-bottom:10px;"></div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="med-type">Clinical Action / Diagnosis *</label>
+            <input type="text" id="med-type" class="input" placeholder="e.g., Annual ARV Booster / Wound Care" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="med-facility">Veterinary Facility</label>
+            <input type="text" id="med-facility" class="input" value="BMC Veterinary Polyclinic">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="med-arv">Update Vaccination Status</label>
+            <select id="med-arv" class="select">
+              <option value="">Keep Unchanged</option>
+              <option value="Vaccinated">Vaccinated</option>
+              <option value="Due Soon">Due Soon</option>
+              <option value="Unvaccinated">Unvaccinated</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="med-next-date">Next Vaccination Date</label>
+            <input type="date" id="med-next-date" class="input">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="med-abc">Update Sterilization Status</label>
+            <select id="med-abc" class="select">
+              <option value="">Keep Unchanged</option>
+              <option value="Sterilized">Sterilized</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label class="form-label" for="med-notes">Clinical Notes *</label>
+            <textarea id="med-notes" class="textarea" placeholder="Batch number, dosage, temperature, observations..." required></textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" id="med-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-navy"><i data-lucide="save"></i> Save Medical Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Replace Lost / Damaged QR Tag (Authorized Vet Only) -->
+  <div class="cc-modal-backdrop" id="replace-qr-modal">
+    <div class="cc-modal" style="max-width:440px;">
+      <div class="cc-panel-header">
+        <h3 class="cc-panel-title"><i data-lucide="refresh-cw"></i> Replace Lost or Damaged QR Collar Tag</h3>
+        <button type="button" class="btn btn-xs" id="repqr-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="replace-qr-form" class="cc-panel-body">
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+          Issues a new unique <strong>OD-series</strong> Animal ID and regenerates the QR code while archiving the lost/damaged ID so old scans redirect automatically.
+        </p>
+        <div class="form-field">
+          <label class="form-label" for="repqr-reason">Replacement Reason *</label>
+          <select id="repqr-reason" class="select">
+            <option value="Lost Collar">Lost Collar</option>
+            <option value="Damaged / Unreadable QR">Damaged / Unreadable QR</option>
+            <option value="Collar Replaced During ABC">Collar Replaced During ABC</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+          <button type="button" class="btn" id="repqr-cancel">Cancel</button>
+          <button type="submit" class="btn btn-navy">Issue Replacement QR Tag</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Report Injury or Illness -->
+  <div class="cc-modal-backdrop" id="injury-modal">
+    <div class="cc-modal">
+      <div class="cc-panel-header">
+        <h3 class="cc-panel-title"><i data-lucide="siren"></i> Report Injury or Illness</h3>
+        <button type="button" class="btn btn-xs" id="inj-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="injury-form" class="cc-panel-body">
+        <div class="cc-callout warning" style="margin-bottom:12px;">
+          <span><strong>Safety Reminder:</strong> Keep a safe distance. Do not attempt to capture an injured or distressed animal yourself.</span>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="inj-cat">Issue Type *</label>
+            <select id="inj-cat" class="select">
+              <option value="Injured Stray Animal">Injured Stray Animal</option>
+              <option value="Suspected Rabies / Illness">Suspected Rabies / Illness</option>
+              <option value="Dog Bite / Exposure Alert">Dog Bite / Exposure Alert</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="inj-sev">Severity *</label>
+            <select id="inj-sev" class="select">
+              <option value="Critical">Critical</option>
+              <option value="High" selected>High</option>
+              <option value="Medium">Medium</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="inj-ward">Sighting Landmark / Ward *</label>
+            <input type="text" id="inj-ward" class="input" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="inj-phone">Reporter Mobile</label>
+            <input type="tel" id="inj-phone" class="input" placeholder="10-digit mobile">
+          </div>
+          <div class="form-field full">
+            <label class="form-label" for="inj-desc">Symptoms / Injury Description *</label>
+            <textarea id="inj-desc" class="textarea" required placeholder="Describe visible injury, limping, or illness symptoms..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" id="inj-cancel">Cancel</button>
+          <button type="submit" class="btn btn-red"><i data-lucide="send"></i> Submit Distress Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Voluntary Sighting Submission -->
+  <div class="cc-modal-backdrop" id="sighting-modal">
+    <div class="cc-modal" style="max-width:480px;">
+      <div class="cc-panel-header">
+        <h3 class="cc-panel-title"><i data-lucide="map-pin"></i> Submit Voluntary Sighting Location</h3>
+        <button type="button" class="btn btn-xs" id="sight-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="sighting-form" class="cc-panel-body">
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+          Location is recorded <strong>only when voluntarily submitted</strong>. Enter the observed locality or use the current map coordinates.
+        </p>
+        <div class="form-row">
+          <div class="form-field full">
+            <label class="form-label" for="sight-ward">Observed Locality / Ward *</label>
+            <input type="text" id="sight-ward" class="input" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="sight-lat">Latitude *</label>
+            <input type="number" step="0.000001" id="sight-lat" class="input" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="sight-lng">Longitude *</label>
+            <input type="number" step="0.000001" id="sight-lng" class="input" required>
+          </div>
+          <div class="form-field full">
+            <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--navy-900);">
+              <input type="checkbox" id="sight-consent" required>
+              I am voluntarily submitting this animal sighting location.
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+          <button type="button" class="btn" id="sight-cancel">Cancel</button>
+          <button type="submit" class="btn btn-navy">Record Voluntary Sighting</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/passport.js"></script>
+</body>
+</html>

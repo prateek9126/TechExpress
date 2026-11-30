@@ -1,0 +1,72 @@
+[
+  {
+    "id": "df7993a4-8fd9-455e-825e-9658c777505f",
+    "timestamp": "2026-11-29T20:04:07.299Z",
+    "actor": "AI Verification Console",
+    "role": "system",
+    "action": "AI_VERIFICATION_LOGGED",
+    "entity": "sightings",
+    "module": "AI Verification",
+    "entityId": "4d5cdd6e-3da1-4d10-aa80-ebcf57975170",
+    "targetCode": "4d5cdd6e-3da1-4d10-aa80-ebcf57975170",
+    "status": "SUCCESS",
+    "ulb": "Bhubaneswar",
+    "details": "Logged TensorFlow.js verification (DOG, count=1, match=OD-BMC-00001, status=Verified)."
+  },
+  {
+    "id": "bb31f98d-296a-4e88-939d-203855cb722a",
+    "timestamp": "2026-11-29T19:43:47.229Z",
+    "actor": "Pawsitive Odisha Rescue Lead (DEMO)",
+    "role": "ngo_rescue",
+    "action": "DISPATCH_RESCUE",
+    "entity": "rescueOperations",
+    "module": "Rescue Operations",
+    "entityId": "aa03984c-0f78-4e9c-b6f8-f07291049ba4",
+    "targetCode": "RES-BMC-901",
+    "status": "APPROVED",
+    "ulb": "Bhubaneswar",
+    "details": "Van OD-02-PR-11 dispatched to Saheed Nagar Square (CMP-BMC-4101)."
+  },
+  {
+    "id": "a6e65433-4ebb-4183-8347-2ad2afb82bd0",
+    "timestamp": "2026-11-29T19:23:47.229Z",
+    "actor": "Dr. Subhashree Patnaik (DEMO Vet)",
+    "role": "veterinarian",
+    "action": "VERIFY_AI_SIGHTING",
+    "entity": "sightings",
+    "module": "AI Verification",
+    "entityId": "49241ca9-91df-490b-a0c0-386797d35d27",
+    "targetCode": "OD-BMC-00001",
+    "status": "SUCCESS",
+    "ulb": "Bhubaneswar",
+    "details": "Confirmed QR collar OD-BMC-00001 & V-notch (97.2% AI confidence)."
+  },
+  {
+    "id": "0b3add81-6050-473a-952c-90f7e9a903f1",
+    "timestamp": "2026-11-29T18:43:47.229Z",
+    "actor": "BMC Nodal Officer (DEMO)",
+    "role": "municipal_officer",
+    "action": "ESCALATE_RISK_ZONE",
+    "entity": "riskReports",
+    "module": "Zoonotic Risk",
+    "entityId": "72e1b114-56c3-499c-aae1-d0fa6e40039c",
+    "targetCode": "CMC-W16",
+    "status": "LOGGED",
+    "ulb": "Cuttack",
+    "details": "Flagged Badambadi Ward 16 as Critical (Score 84/100)."
+  },
+  {
+    "id": "9e0e8d0c-9b53-486b-b599-a75c8e6291ae",
+    "timestamp": "2026-11-29T16:58:47.229Z",
+    "actor": "Command Administrator (DEMO)",
+    "role": "admin",
+    "action": "SEED_INITIALIZATION",
+    "entity": "system",
+    "module": "System Core",
+    "entityId": null,
+    "targetCode": "SYS-INIT",
+    "status": "SUCCESS",
+    "ulb": "Bhubaneswar",
+    "details": "Initialized Odisha ULB QR Passport & surveillance JSON store."
+  }
+]

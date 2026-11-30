@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/command-center.css">
+  <style>
+    .ov-charts-3 {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.85fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .ov-ulb-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .ov-ulb-row:last-child {
+      border-bottom: none;
+    }
+    .ov-tab-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-thin);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .ov-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .ov-tab-btn.active {
+      background: var(--navy-900);
+      color: #ffffff;
+    }
+    @media (max-width: 1200px) {
+      .ov-charts-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <!-- Page Header & Quick Actions -->
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="shield-plus" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          Municipal Operations &amp; Surveillance Overview
+        </h1>
+        <p class="cc-page-sub">Real-time Odisha ULB animal health registry, GIS surveillance, rescue dispatch &amp; zoonotic risk analytics ([DEMO] Records)</p>
+      </div>
+      <div class="cc-toolbar">
+        <select id="ov-ulb-filter" class="select" style="width:auto;min-width:170px;" aria-label="Filter by Odisha ULB">
+          <option value="ALL">All Odisha ULBs (5)</option>
+          <option value="Bhubaneswar">Bhubaneswar (BMC)</option>
+          <option value="Cuttack">Cuttack (CMC)</option>
+          <option value="Puri">Puri Municipality</option>
+          <option value="Sambalpur">Sambalpur (SMC)</option>
+          <option value="Rourkela">Rourkela (RMC)</option>
+        </select>
+        <a href="registry.html" class="btn btn-navy btn-xs"><i data-lucide="plus"></i> Register Animal</a>
+        <a href="passport.html" class="btn btn-teal btn-xs"><i data-lucide="qr-code"></i> Scan QR Passport</a>
+        <a href="report.html" class="btn btn-xs"><i data-lucide="megaphone"></i> Report Incident</a>
+        <a href="rescue.html" class="btn btn-xs"><i data-lucide="siren"></i> Rescue Dispatch</a>
+        <a href="ai-verification.html" class="btn btn-xs"><i data-lucide="scan-search"></i> AI Verify</a>
+      </div>
+    </div>
+
+    <!-- 10-Metric Command KPI Grid -->
+    <section class="cc-kpi-grid" aria-label="Key Performance Indicators">
+      <div class="cc-kpi-card">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Registered Animals</span>
+          <span class="cc-kpi-icon"><i data-lucide="paw-print"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-reg-total"><span class="skeleton" style="width:52px;height:24px;"></span></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta">OD-Series QR Passports</span>
+          <span class="cc-trend info">Active</span>
+        </div>
+      </div>
+
+      <div class="cc-kpi-card green">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Vaccination Coverage</span>
+          <span class="cc-kpi-icon"><i data-lucide="syringe"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-arv-pct"><span class="skeleton" style="width:64px;height:24px;"></span></div>
+        <div class="cc-progress" style="margin:2px 0;"><div class="cc-progress-fill green" id="kpi-arv-bar" style="width:0%"></div></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta" id="kpi-arv-sub">Loading...</span>
+          <span class="cc-trend up">ARV Target</span>
+        </div>
+      </div>
+
+      <div class="cc-kpi-card red">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Unvaccinated Gap</span>
+          <span class="cc-kpi-icon"><i data-lucide="shield-alert"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-unvax"><span class="skeleton" style="width:44px;height:24px;"></span></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta">Unvaccinated / Unknown</span>
+          <span class="cc-trend crit">Priority</span>
+        </div>
+      </div>
+
+      <div class="cc-kpi-card teal">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Sterilized (ABC)</span>
+          <span class="cc-kpi-icon"><i data-lucide="heart-pulse"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-sterilized"><span class="skeleton" style="width:44px;height:24px;"></span></div>
+        <div class="cc-progress" style="margin:2px 0;"><div class="cc-progress-fill teal" id="kpi-abc-bar" style="width:0%"></div></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta" id="kpi-abc-sub">Ward ABC Coverage</span>
+        </div>
+      </div>
+
+      <div class="cc-kpi-card orange">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Upcoming Boosters</span>
+          <span class="cc-kpi-icon"><i data-lucide="calendar-clock"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-upcoming-vax"><span class="skeleton" style="width:44px;height:24px;"></span></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta">Due within &le;45 days</span>
+          <span class="cc-trend warn">Schedule</span>
+        </div>
+      </div>
+
+      <div class="cc-kpi-card orange">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Active Complaints</span>
+          <span class="cc-kpi-icon"><i data-lucide="alert-circle"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-cmp-active"><span class="skeleton" style="width:44px;height:24px;"></span></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta">Open / In Dispatch</span>
+          <span class="cc-trend warn">Queue</span>
+        </div>
+      </div>
+
+      <div class="cc-kpi-card green">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Resolved Complaints</span>
+          <span class="cc-kpi-icon"><i data-lucide="check-circle-2"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-cmp-resolved"><span class="skeleton" style="width:44px;height:24px;"></span></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta">Closed Incidents</span>
+          <span class="cc-trend up">Verified</span>
+        </div>
+      </div>
+
+      <div class="cc-kpi-card red">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">High-Risk Wards</span>
+          <span class="cc-kpi-icon"><i data-lucide="flame"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-high-wards"><span class="skeleton" style="width:44px;height:24px;"></span></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta">Risk Score &ge;65/100</span>
+          <span class="cc-trend crit">Surveillance</span>
+        </div>
+      </div>
+
+      <div class="cc-kpi-card teal">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Rescue Units Ready</span>
+          <span class="cc-kpi-icon"><i data-lucide="ambulance"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-avail-teams"><span class="skeleton" style="width:44px;height:24px;"></span></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta" id="kpi-active-ops-sub">Active Missions: —</span>
+        </div>
+      </div>
+
+      <div class="cc-kpi-card">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">AI Verifications</span>
+          <span class="cc-kpi-icon"><i data-lucide="cpu"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="kpi-ai-recent"><span class="skeleton" style="width:44px;height:24px;"></span></div>
+        <div class="cc-kpi-foot">
+          <span class="cc-kpi-meta">Experimental COCO-SSD</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Street Surveillance Map + ULB Coverage Progress Bars -->
+    <section class="cc-grid-2" style="align-items:stretch;">
+      <article class="gis-map-shell">
+        <div class="gis-map-header">
+          <div>
+            <strong style="font-size:12.5px;color:var(--navy-900);display:flex;align-items:center;gap:6px;">
+              <i data-lucide="map" style="width:15px;height:15px;color:var(--teal-600);"></i>
+              LIVE STREET SURVEILLANCE MAP — ODISHA ULB GRID (OPENSTREETMAP)
+            </strong>
+            <div style="font-size:11px;color:var(--text-muted);" id="ov-map-meta">
+              Default Sector: Bhubaneswar, Odisha (Zoom 14) &bull; Demonstration &amp; voluntary sighting records
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <a href="gis-surveillance.html" class="btn btn-navy btn-xs"><i data-lucide="maximize-2"></i> Full GIS &amp; Heatmap</a>
+          </div>
+        </div>
+        <div id="ov-leaflet-map" style="width:100%;height:390px;background:#eef2f6;"></div>
+        <div style="padding:9px 14px;background:var(--bg-subtle);border-top:1px solid var(--border-light);">
+          <div class="gis-legend">
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#15803d;"></span> Vaccinated</span>
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#d97706;"></span> Vax Due</span>
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#dc2626;"></span> Bite / Alert</span>
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#7c3aed;"></span> Disease</span>
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#1d4ed8;"></span> Vet Centre</span>
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#0d9488;"></span> Rescue Team</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Vaccination Coverage Progress & Priority Alerts -->
+      <article class="cc-panel" style="display:flex;flex-direction:column;">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="bar-chart-horizontal"></i> ULB Immunization &amp; ABC Progress [DEMO]</h2>
+          <a href="vaccination.html" class="btn btn-xs">Clinical Log</a>
+        </div>
+        <div class="cc-panel-body" id="ov-ulb-progress-list" style="flex:1;">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line" style="width:80%;"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line" style="width:70%;"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Charts Row: Vaccination Statistics + Population Forecasting + Disease Risk Distribution -->
+    <section class="ov-charts-3">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="bar-chart-2"></i> Vaccination &amp; Sterilization by ULB [DEMO]</h2>
+          <a href="vaccination.html" class="btn btn-xs">Ledger</a>
+        </div>
+        <div class="cc-panel-body">
+          <div style="height:240px;"><canvas id="ov-chart-vax"></canvas></div>
+        </div>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="trending-up"></i> Stray Population Forecast [SIMULATED]</h2>
+          <a href="analytics.html" class="btn btn-xs">Full Model</a>
+        </div>
+        <div class="cc-panel-body">
+          <div style="height:240px;"><canvas id="ov-chart-forecast"></canvas></div>
+        </div>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="pie-chart"></i> Ward Disease Risk Distribution</h2>
+          <span class="status-badge status-navy" id="ov-risk-total-badge">Wards</span>
+        </div>
+        <div class="cc-panel-body">
+          <div style="height:240px;"><canvas id="ov-chart-risk-dist"></canvas></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Operational Tables Row 1: Incidents & Rescue Operations + Priority Surveillance Alerts -->
+    <section class="cc-grid-2">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 class="cc-panel-title"><i data-lucide="siren"></i> Incident Reports &amp; Rescue Operations</h2>
+            <div class="ov-tab-switch" role="tablist">
+              <button type="button" class="ov-tab-btn active" data-ov-tab="incidents">Complaints</button>
+              <button type="button" class="ov-tab-btn" data-ov-tab="rescues">Rescue Missions</button>
+            </div>
+          </div>
+          <a href="rescue.html" class="btn btn-navy btn-xs">Dispatch Console</a>
+        </div>
+        <div class="table-wrap" id="ov-tab-incidents">
+          <table class="cc-table">
+            <thead>
+              <tr><th>Ticket</th><th>ULB &amp; Ward</th><th>Category</th><th>Priority</th><th>Status</th></tr>
+            </thead>
+            <tbody id="ov-incidents-tbody">
+              <tr><td colspan="5"><div class="skeleton skeleton-line"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap" id="ov-tab-rescues" style="display:none;">
+          <table class="cc-table">
+            <thead>
+              <tr><th>Mission</th><th>Squad &amp; Location</th><th>Priority</th><th>Approval</th><th>Status</th></tr>
+            </thead>
+            <tbody id="ov-rescues-tbody">
+              <tr><td colspan="5"><div class="skeleton skeleton-line"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="bell-ring"></i> Priority Surveillance Alerts</h2>
+          <span class="status-badge status-red" id="ov-alerts-badge">0 Unread</span>
+        </div>
+        <div class="cc-panel-body" id="ov-alerts-list" style="padding:12px 16px;">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line" style="width:85%;"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Operational Tables Row 2: Upcoming Vaccinations + Recent AI Verifications -->
+    <section class="cc-grid-equal">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="calendar-check"></i> Upcoming Vaccination Schedules</h2>
+          <a href="vaccination.html" class="btn btn-xs">Record Dose</a>
+        </div>
+        <div class="table-wrap">
+          <table class="cc-table">
+            <thead>
+              <tr><th>Animal ID</th><th>Name &amp; ULB</th><th>Next Due Date</th><th>Status</th></tr>
+            </thead>
+            <tbody id="ov-upcoming-tbody">
+              <tr><td colspan="4"><div class="skeleton skeleton-line"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="scan-search"></i> Recent AI Verifications [EXPERIMENTAL]</h2>
+          <a href="ai-verification.html" class="btn btn-xs">Open AI Console</a>
+        </div>
+        <div class="table-wrap">
+          <table class="cc-table">
+            <thead>
+              <tr><th>Tag ID</th><th>ULB &amp; Ward</th><th>Species / Conf.</th><th>Status</th></tr>
+            </thead>
+            <tbody id="ov-ai-tbody">
+              <tr><td colspan="4"><div class="skeleton skeleton-line"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/overview.js"></script>
+</body>
+</html>

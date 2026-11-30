@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GIS Surveillance — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="">
+  <link rel="stylesheet" href="css/command-center.css">
+  <style>
+    .gis-live-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .gis-live-meta strong {
+      color: var(--navy-900);
+    }
+    .gis-toolbar-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .gis-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .gis-search-wrap svg.lucide {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .gis-search-wrap .input {
+      padding-left: 32px;
+      width: 225px;
+    }
+    .gis-map-viewport {
+      width: 100%;
+      height: 68vh;
+      min-height: 520px;
+      background: #eef2f6;
+    }
+    @media (max-width: 680px) {
+      .gis-search-wrap, .gis-search-wrap .input { width: 100%; }
+      .gis-map-viewport { min-height: 400px; height: 55vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <!-- Top Heading + Live Selected City, Ward, Coordinates, Last Updated -->
+    <div class="cc-page-bar" style="margin-bottom:12px;">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="map-pinned" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          GIS Surveillance — Stray Animal &amp; Zoonotic Risk Monitoring
+        </h1>
+        <div class="gis-live-meta">
+          <span>City: <strong id="meta-city">Bhubaneswar (Default)</strong></span>
+          <span>Ward: <strong id="meta-ward">All Wards</strong></span>
+          <span>Coordinates: <strong id="meta-coords" style="font-family:var(--font-mono);">20.2961° N, 85.8245° E (Zoom 14)</strong></span>
+          <span>Last Updated: <strong id="meta-updated">—</strong></span>
+        </div>
+      </div>
+      <div class="cc-toolbar">
+        <a href="rescue.html" class="btn btn-navy btn-xs"><i data-lucide="siren"></i> Rescue Dispatch</a>
+        <a href="report.html" class="btn btn-xs"><i data-lucide="megaphone"></i> Citizen Report</a>
+      </div>
+    </div>
+
+    <!-- Map Filter, Search & Layer Toolbar -->
+    <section class="gis-toolbar-bar" aria-label="GIS Map Filters and Layers">
+      <div class="cc-toolbar">
+        <div class="gis-search-wrap">
+          <i data-lucide="search"></i>
+          <input type="text" id="gis-search" class="input" placeholder="Find Tag ID, Name, Ward...">
+        </div>
+
+        <select id="gis-city" class="select" style="width:auto;" aria-label="City Filter">
+          <option value="ALL">All Cities (Odisha)</option>
+          <option value="Bhubaneswar" selected>Bhubaneswar</option>
+          <option value="Cuttack">Cuttack</option>
+          <option value="Puri">Puri</option>
+          <option value="Sambalpur">Sambalpur</option>
+          <option value="Rourkela">Rourkela</option>
+        </select>
+
+        <select id="gis-ward" class="select" style="width:auto;min-width:170px;" aria-label="Ward Filter">
+          <option value="ALL">All Wards</option>
+        </select>
+
+        <select id="gis-category" class="select" style="width:auto;" aria-label="Animal Category">
+          <option value="ALL">Species: All</option>
+          <option value="Canine">Canine (Dogs)</option>
+          <option value="Feline">Feline (Cats)</option>
+          <option value="Bovine">Bovine (Cattle)</option>
+        </select>
+
+        <select id="gis-vax-status" class="select" style="width:auto;" aria-label="Vaccination Status">
+          <option value="ALL">Vaccination: All</option>
+          <option value="Vaccinated">Vaccinated</option>
+          <option value="Due">Vax Due / Unvaccinated</option>
+          <option value="Unknown">Unknown Status</option>
+        </select>
+      </div>
+
+      <div class="cc-toolbar">
+        <button type="button" id="btn-toggle-heatmap" class="btn btn-xs"><i data-lucide="flame"></i> Risk Heatmap</button>
+        <button type="button" id="btn-toggle-rescue" class="btn btn-xs btn-active-toggle"><i data-lucide="ambulance"></i> Rescue Teams</button>
+        <button type="button" id="btn-toggle-vets" class="btn btn-xs btn-active-toggle"><i data-lucide="hospital"></i> Vet Centres</button>
+        <button type="button" id="btn-fullscreen-map" class="btn btn-xs"><i data-lucide="maximize"></i> Fullscreen</button>
+        <button type="button" id="btn-reset-map" class="btn btn-xs"><i data-lucide="rotate-ccw"></i> Reset</button>
+      </div>
+    </section>
+
+    <!-- Full-Width Interactive OpenStreetMap Container -->
+    <section class="gis-map-shell" id="gis-map-shell" style="margin-bottom:16px;">
+      <div class="gis-map-header">
+        <div>
+          <strong style="font-size:12.5px;color:var(--navy-900);display:flex;align-items:center;gap:6px;">
+            <i data-lucide="layers" style="width:15px;height:15px;color:var(--teal-600);"></i>
+            STREET-LEVEL SURVEILLANCE MAP &mdash; OPENSTREETMAP STANDARD LAYER
+          </strong>
+          <div style="font-size:11px;color:var(--text-muted);" id="gis-layer-status">
+            Showing clustered markers &bull; Simulated &amp; local JSON demonstration records
+          </div>
+        </div>
+
+        <div class="gis-legend" aria-label="Map Marker Legend">
+          <span class="gis-legend-item"><span class="gis-dot" style="background:#15803d;"></span> Vaccinated</span>
+          <span class="gis-legend-item"><span class="gis-dot" style="background:#d97706;"></span> Vax Due</span>
+          <span class="gis-legend-item"><span class="gis-dot" style="background:#64748b;"></span> Unknown</span>
+          <span class="gis-legend-item"><span class="gis-dot" style="background:#dc2626;"></span> Bite Incident</span>
+          <span class="gis-legend-item"><span class="gis-dot" style="background:#7c3aed;"></span> Suspected Disease</span>
+          <span class="gis-legend-item"><span class="gis-dot" style="background:#1d4ed8;"></span> Vet Centre</span>
+          <span class="gis-legend-item"><span class="gis-dot" style="background:#0d9488;"></span> Rescue Team</span>
+        </div>
+      </div>
+
+      <div id="gis-leaflet-map" class="gis-map-viewport"></div>
+    </section>
+
+    <!-- Ward-Wise Priority Recommendations & Vaccination/Sterilization Campaign Planning -->
+    <section class="cc-grid-2">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="shield-alert"></i> Ward-Wise Priority Recommendations (Zoonotic Risk Index)</h2>
+          <span class="status-badge status-navy" id="gis-priority-count">0 Wards</span>
+        </div>
+        <div class="table-wrap">
+          <table class="cc-table">
+            <thead>
+              <tr>
+                <th>Ward</th>
+                <th>ULB</th>
+                <th>Vax %</th>
+                <th>Bites (30d)</th>
+                <th>Risk Tier</th>
+                <th>Priority Recommendation</th>
+                <th>Map</th>
+              </tr>
+            </thead>
+            <tbody id="gis-priority-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="calendar-plus"></i> Vaccination &amp; Sterilization Campaign Planner</h2>
+          <span class="status-badge status-green">Saves to wards.json</span>
+        </div>
+        <div class="cc-panel-body">
+          <form id="gis-campaign-form">
+            <div class="form-field">
+              <label class="form-label" for="camp-ward-id">Target Priority Ward *</label>
+              <select id="camp-ward-id" class="select" required></select>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label" for="camp-type">Campaign Drive Type *</label>
+                <select id="camp-type" class="select">
+                  <option value="Combined ARV + ABC Drive">Combined ARV + ABC Drive</option>
+                  <option value="Ring Anti-Rabies Vaccination">Ring Anti-Rabies Vaccination</option>
+                  <option value="ABC Sterilization Catch & Release">ABC Sterilization Catch &amp; Release</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="camp-doses">Target Doses / Slots *</label>
+                <input type="number" id="camp-doses" class="input" value="200" min="10" required>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="camp-date">Scheduled Start Date *</label>
+              <input type="date" id="camp-date" class="input" required>
+            </div>
+            <button type="submit" class="btn btn-navy" style="width:100%;"><i data-lucide="calendar-check"></i> Schedule Ward Campaign</button>
+          </form>
+
+          <div style="margin-top:14px;border-top:1px solid var(--border-light);padding-top:10px;">
+            <strong style="font-size:11.5px;text-transform:uppercase;color:var(--navy-900);letter-spacing:0.03em;">Upcoming Scheduled Campaigns</strong>
+            <div id="gis-campaigns-list" style="margin-top:6px;font-size:12px;color:var(--text-secondary);"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/gis.js"></script>
+</body>
+</html>

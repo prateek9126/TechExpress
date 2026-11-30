@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaccination &amp; Sterilization — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/command-center.css">
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="syringe" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          Veterinary Vaccination (ARV) &amp; ABC Sterilization
+        </h1>
+        <p class="cc-page-sub">Manage clinical immunization &amp; sterilization logs in vaccinations.json &amp; sterilizations.json (Veterinarian RBAC)</p>
+      </div>
+      <div class="cc-toolbar">
+        <select id="vax-ulb-filter" class="select" style="width:auto;">
+          <option value="ALL">All Odisha ULBs</option>
+          <option value="Bhubaneswar">Bhubaneswar</option>
+          <option value="Cuttack">Cuttack</option>
+          <option value="Puri">Puri</option>
+          <option value="Sambalpur">Sambalpur</option>
+          <option value="Rourkela">Rourkela</option>
+        </select>
+        <a href="registry.html" class="btn btn-xs"><i data-lucide="paw-print"></i> Animal Registry</a>
+      </div>
+    </div>
+
+    <!-- Clinical Logging Forms -->
+    <section class="cc-grid-equal">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="syringe"></i> Log Anti-Rabies Vaccination (ARV)</h2>
+          <span class="status-badge status-green">updates animals.json</span>
+        </div>
+        <form id="vax-log-form" class="cc-panel-body">
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label" for="vax-tag">Animal Tag ID *</label>
+              <input type="text" id="vax-tag" class="input" placeholder="e.g., OD-BMC-00003" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="vax-batch">Cold-Chain Batch # *</label>
+              <input type="text" id="vax-batch" class="input" value="OD-ARV-950" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="vax-type">Vaccine Formulation *</label>
+              <input type="text" id="vax-type" class="input" value="Raksharab ARV (1ml IM)" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="vax-facility">Veterinary Facility</label>
+              <input type="text" id="vax-facility" class="input" value="BMC ABC Centre, Mancheswar">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-green"><i data-lucide="check-circle-2"></i> Record ARV Dose</button>
+        </form>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="heart-pulse"></i> Log ABC Sterilization Surgery</h2>
+          <span class="status-badge status-teal">updates ear-notch</span>
+        </div>
+        <form id="abc-log-form" class="cc-panel-body">
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label" for="abc-tag">Animal Tag ID *</label>
+              <input type="text" id="abc-tag" class="input" placeholder="e.g., OD-BMC-00003" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="abc-proc">Procedure *</label>
+              <select id="abc-proc" class="select">
+                <option value="Ovariohysterectomy (Spay)">Ovariohysterectomy (Spay)</option>
+                <option value="Orchidectomy (Neuter)">Orchidectomy (Neuter)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="abc-center">ABC Surgical Centre *</label>
+              <input type="text" id="abc-center" class="input" value="BMC ABC Centre, Mancheswar" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="abc-status">Post-Op Status</label>
+              <select id="abc-status" class="select">
+                <option value="Released to Home Territory">Released to Home Territory</option>
+                <option value="Post-Op Recovery">Post-Op Recovery</option>
+                <option value="Scheduled">Scheduled</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-navy"><i data-lucide="save"></i> Record ABC Procedure</button>
+        </form>
+      </article>
+    </section>
+
+    <!-- Ledgers -->
+    <section class="cc-grid-equal">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="file-spreadsheet"></i> Vaccination Ledger (vaccinations.json)</h2>
+          <span class="status-badge status-green" id="vax-count">0</span>
+        </div>
+        <div class="table-wrap">
+          <table class="cc-table">
+            <thead>
+              <tr><th>Tag ID</th><th>ULB</th><th>Vaccine &amp; Batch</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vax-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="clipboard-list"></i> Sterilization Ledger (sterilizations.json)</h2>
+          <span class="status-badge status-navy" id="abc-count">0</span>
+        </div>
+        <div class="table-wrap">
+          <table class="cc-table">
+            <thead>
+              <tr><th>Tag ID</th><th>ULB</th><th>Procedure</th><th>Centre</th><th>Status</th></tr>
+            </thead>
+            <tbody id="abc-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/vaccination.js"></script>
+</body>
+</html>

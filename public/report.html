@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citizen Incident Report — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/command-center.css">
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="megaphone" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          Citizen Incident &amp; Animal Welfare Reporting
+        </h1>
+        <p class="cc-page-sub" id="rep-assist-banner">Report stray animal incidents in English, Hindi, or Odia &mdash; saved directly to complaints.json</p>
+      </div>
+      <div class="cc-toolbar">
+        <a href="gis-surveillance.html" class="btn btn-xs"><i data-lucide="map"></i> GIS Surveillance Map</a>
+        <a href="rescue.html" class="btn btn-navy btn-xs"><i data-lucide="siren"></i> Rescue Operations</a>
+      </div>
+    </div>
+
+    <!-- Submission Confirmation Banner (Hidden until submitted) -->
+    <section id="rep-confirm-card" class="cc-callout teal" style="display:none;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <i data-lucide="check-circle-2" style="width:22px;height:22px;color:var(--status-green);flex-shrink:0;"></i>
+        <div>
+          <strong style="color:var(--navy-900);font-size:13.5px;" id="rep-confirm-title">Incident Report Submitted</strong>
+          <div style="font-size:12px;color:var(--text-secondary);" id="rep-confirm-desc">Your report has been queued for Municipal &amp; NGO Rescue Dispatch.</div>
+        </div>
+      </div>
+      <div class="cc-toolbar">
+        <a href="rescue.html" class="btn btn-navy btn-xs"><i data-lucide="arrow-right"></i> Track in Rescue Dispatch</a>
+        <button type="button" id="rep-confirm-dismiss" class="btn btn-xs">Dismiss</button>
+      </div>
+    </section>
+
+    <section class="cc-grid-equal" style="align-items:start;">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="clipboard-plus"></i> <span id="rep-form-title">Citizen Incident Submission Form</span></h2>
+          <span class="status-badge status-green">Live Dispatch Queue</span>
+        </div>
+        <form id="rep-form" class="cc-panel-body">
+          <div class="cc-callout warning" style="margin-bottom:14px;">
+            <i data-lucide="shield-alert" style="width:16px;height:16px;flex-shrink:0;"></i>
+            <span id="rep-safety-msg"><strong>Safety Notice:</strong> Do not approach unfamiliar or aggressive animals. Report location safely from a distance.</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label" for="rep-ulb">Odisha ULB / City *</label>
+              <select id="rep-ulb" name="ulb" class="select">
+                <option value="Bhubaneswar">Bhubaneswar (BMC)</option>
+                <option value="Cuttack">Cuttack (CMC)</option>
+                <option value="Puri">Puri Municipality</option>
+                <option value="Sambalpur">Sambalpur (SMC)</option>
+                <option value="Rourkela">Rourkela (RMC)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rep-cat">Incident Category *</label>
+              <select id="rep-cat" name="category" class="select">
+                <option value="Injured animal">Injured animal</option>
+                <option value="Sick animal">Sick animal</option>
+                <option value="Animal bite">Animal bite</option>
+                <option value="Aggressive behaviour">Aggressive behaviour</option>
+                <option value="Lost QR collar">Lost QR collar</option>
+                <option value="Unregistered animal">Unregistered animal</option>
+                <option value="Stray animal gathering">Stray animal gathering</option>
+              </select>
+            </div>
+
+            <div class="form-field full">
+              <label class="form-label" for="rep-sev">Incident Priority Level *</label>
+              <select id="rep-sev" name="severity" class="select" style="display:none;">
+                <option value="Critical">Critical (Immediate Threat / Bite)</option>
+                <option value="High" selected>High (Injury / Illness)</option>
+                <option value="Medium">Medium (Gathering / Unregistered)</option>
+                <option value="Low">Low (Lost QR Collar / Routine)</option>
+              </select>
+              <div class="cc-priority-pills" id="rep-priority-pills" role="radiogroup" aria-label="Incident Priority">
+                <button type="button" class="cc-priority-pill" data-val="Critical">Critical &bull; Bite</button>
+                <button type="button" class="cc-priority-pill active" data-val="High">High &bull; Injury</button>
+                <button type="button" class="cc-priority-pill" data-val="Medium">Medium &bull; Pack</button>
+                <button type="button" class="cc-priority-pill" data-val="Low">Low &bull; Routine</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="rep-ward">Ward &amp; Landmark *</label>
+              <input type="text" id="rep-ward" name="ward" class="input" placeholder="e.g., Ward 24 — Saheed Nagar" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rep-tag">Visible QR Collar ID (If any)</label>
+              <input type="text" id="rep-tag" name="tagId" class="input" placeholder="e.g., OD-BMC-00001 (Optional)">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rep-name">Reporter Name</label>
+              <input type="text" id="rep-name" name="reporterName" class="input" placeholder="Full Name">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rep-phone">Mobile Number</label>
+              <input type="tel" id="rep-phone" name="reporterPhone" class="input" placeholder="10-digit mobile">
+            </div>
+
+            <div class="form-field full" style="background:var(--bg-subtle);padding:10px 12px;border:1px solid var(--border-light);border-radius:var(--radius-sm);">
+              <label style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700;color:var(--navy-900);">
+                <span style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="rep-gps-toggle" checked> Include Optional GPS Location Pin</span>
+                <button type="button" id="rep-device-gps-btn" class="btn btn-teal btn-xs"><i data-lucide="locate-fixed"></i> Use Device GPS</button>
+              </label>
+              <div class="form-row" style="margin-top:8px;">
+                <div class="form-field" style="margin-bottom:0;">
+                  <label class="form-label" for="rep-lat">Latitude</label>
+                  <input type="number" step="0.000001" id="rep-lat" name="lat" class="input" value="20.2961">
+                </div>
+                <div class="form-field" style="margin-bottom:0;">
+                  <label class="form-label" for="rep-lng">Longitude</label>
+                  <input type="number" step="0.000001" id="rep-lng" name="lng" class="input" value="85.8245">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-field full">
+              <label class="form-label" for="rep-desc">Incident Description *</label>
+              <textarea id="rep-desc" name="description" class="textarea" required placeholder="Describe animal condition, pack count, or exposure details..."></textarea>
+            </div>
+
+            <div class="form-field full">
+              <label class="form-label" for="rep-photo">Animal / Scene Photograph (Optional)</label>
+              <div class="cc-dropzone" id="rep-dropzone">
+                <i data-lucide="upload-cloud" style="width:24px;height:24px;color:var(--teal-600);"></i>
+                <div style="font-size:12.5px;font-weight:700;color:var(--navy-900);">Drag &amp; drop an image here, or click to browse</div>
+                <div style="font-size:11px;color:var(--text-muted);">Supports JPG, PNG, WebP (Max 5 MB)</div>
+                <input type="file" id="rep-photo" name="photo" accept="image/*" style="display:none;">
+              </div>
+              <div class="cc-dropzone-preview" id="rep-photo-preview" style="display:none;">
+                <img id="rep-photo-thumb" src="" alt="Preview">
+                <div style="flex:1;min-width:0;">
+                  <div id="rep-photo-name" style="font-size:12px;font-weight:700;color:var(--navy-900);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+                  <div id="rep-photo-size" style="font-size:11px;color:var(--text-muted);"></div>
+                </div>
+                <button type="button" id="rep-photo-clear" class="btn btn-xs"><i data-lucide="trash-2"></i> Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-navy" id="rep-submit-btn" style="width:100%;padding:10px 16px;">
+            <i data-lucide="send"></i> Submit Citizen Report
+          </button>
+        </form>
+      </article>
+
+      <article class="gis-map-shell">
+        <div class="gis-map-header">
+          <div>
+            <strong style="font-size:12.5px;color:var(--navy-900);display:flex;align-items:center;gap:6px;">
+              <i data-lucide="map-pin" style="width:15px;height:15px;color:var(--teal-600);"></i>
+              INTERACTIVE LOCATION PIN PICKER (OPENSTREETMAP)
+            </strong>
+            <div style="font-size:11px;color:var(--text-muted);">Click anywhere on the map or drag the red marker to pinpoint the incident</div>
+          </div>
+        </div>
+        <div id="rep-pin-map" style="width:100%;height:580px;background:#eef2f6;"></div>
+      </article>
+    </section>
+  </main>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/report.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operator Registration — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/command-center.css">
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="user-plus" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          Operator &amp; Citizen Registration
+        </h1>
+        <p class="cc-page-sub">Creates a bcrypt-hashed account with UUID in data/users.json</p>
+      </div>
+      <a href="login.html" class="btn btn-navy"><i data-lucide="arrow-left"></i> Back to Sign In</a>
+    </div>
+
+    <section class="cc-panel" style="max-width:760px;">
+      <div class="cc-panel-header">
+        <h2 class="cc-panel-title"><i data-lucide="id-card"></i> New Account Registration</h2>
+      </div>
+      <form id="cc-register-form" class="cc-panel-body">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="reg-name">Full Name *</label>
+            <input type="text" id="reg-name" class="input" placeholder="e.g., Dr. Ananya Dash" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="reg-email">Email Address *</label>
+            <input type="email" id="reg-email" class="input" placeholder="name@odisha.gov.in" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="reg-role">Assigned Role *</label>
+            <select id="reg-role" class="select">
+              <option value="citizen">Citizen</option>
+              <option value="municipal_officer">Municipal Officer</option>
+              <option value="veterinarian">Veterinarian</option>
+              <option value="ngo_rescue">NGO Rescue Lead</option>
+              <option value="admin">Command Administrator</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="reg-ulb">Odisha ULB *</label>
+            <select id="reg-ulb" class="select">
+              <option value="Bhubaneswar">Bhubaneswar</option>
+              <option value="Cuttack">Cuttack</option>
+              <option value="Puri">Puri</option>
+              <option value="Sambalpur">Sambalpur</option>
+              <option value="Rourkela">Rourkela</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="reg-phone">Phone Number</label>
+            <input type="tel" id="reg-phone" class="input" placeholder="10-digit mobile">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="reg-badge">OVC / AWBI / Employee ID</label>
+            <input type="text" id="reg-badge" class="input" placeholder="Optional badge ID">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="reg-pass">Password (min 6 chars) *</label>
+            <input type="password" id="reg-pass" class="input" minlength="6" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="reg-pass2">Confirm Password *</label>
+            <input type="password" id="reg-pass2" class="input" minlength="6" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-navy"><i data-lucide="check-circle-2"></i> Register &amp; Sign In</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/auth.js"></script>
+</body>
+</html>

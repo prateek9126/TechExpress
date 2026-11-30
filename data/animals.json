@@ -1,0 +1,400 @@
+[
+  {
+    "id": "32192400-de2b-4d51-8ac3-17119e16a1af",
+    "tagId": "OD-BMC-00001",
+    "name": "Bholu [DEMO]",
+    "species": "Canine",
+    "breed": "Indian Pariah",
+    "gender": "Male",
+    "approxAge": "3.5 Years",
+    "coatColor": "Golden-Brown",
+    "ulb": "Bhubaneswar",
+    "ward": "Ward 24 — Saheed Nagar",
+    "lat": 20.2928,
+    "lng": 85.8431,
+    "lastReportedLocation": {
+      "address": "Near Saheed Nagar Market Complex, Ward 24, Bhubaneswar",
+      "lat": 20.2928,
+      "lng": 85.8431,
+      "reportedAt": "2026-11-29T19:23:47.229Z",
+      "reportedBy": "Field Paravet K. Behera [DEMO]",
+      "source": "Voluntary Field Sighting"
+    },
+    "photoUrl": "assets/images/passport-dog-1.jpg",
+    "abcStatus": "Sterilized",
+    "earNotchVerified": true,
+    "arvStatus": "Vaccinated",
+    "arvExpiryDate": "2027-05-28",
+    "microchipId": "IND-OD-900241881",
+    "riskLevel": "Low",
+    "aiVerificationStatus": "Verified",
+    "aiConfidence": 96.4,
+    "vetVerification": {
+      "verified": true,
+      "officerName": "Dr. Subhashree Patnaik",
+      "ovcBadgeId": "OVC-OD-2041",
+      "verifiedAt": "2026-11-24T19:58:47.229Z"
+    },
+    "caretakerNgo": "Pawsitive Odisha Foundation",
+    "vetOfficer": "Dr. Subhashree Patnaik",
+    "replacedTags": [],
+    "medicalHistory": [
+      {
+        "id": "3fdad35d-0bcc-4217-af53-bc93985f64fd",
+        "date": "2026-05-12",
+        "type": "Annual ARV Booster",
+        "notes": "Raksharab 1ml IM administered; healthy weight 17.4 kg.",
+        "vetName": "Dr. Subhashree Patnaik",
+        "ovcBadgeId": "OVC-OD-2041",
+        "facility": "BMC ABC Centre, Mancheswar"
+      },
+      {
+        "id": "07954e5e-3bcb-45fb-85de-7d4a63733f17",
+        "date": "2025-11-03",
+        "type": "Deworming & Tick Prophylaxis",
+        "notes": "Oral praziquantel + spot-on tick treatment completed.",
+        "vetName": "Dr. Subhashree Patnaik",
+        "ovcBadgeId": "OVC-OD-2041",
+        "facility": "Ward 24 Mobile Vet Van"
+      },
+      {
+        "id": "b0cca4d7-69ae-4d19-a528-da551ba4db16",
+        "date": "2025-08-14",
+        "type": "ABC Surgery + Primary ARV",
+        "notes": "Neutered, left ear V-notched, QR collar OD-BMC-00001 issued.",
+        "vetName": "Dr. Subhashree Patnaik",
+        "ovcBadgeId": "OVC-OD-2041",
+        "facility": "BMC ABC Centre, Mancheswar"
+      }
+    ],
+    "createdAt": "2026-11-24T19:58:47.229Z",
+    "isDemo": true
+  },
+  {
+    "id": "a6614ba1-4d63-4fc7-b4c1-0b6eeaa15fa7",
+    "tagId": "OD-BMC-00002",
+    "name": "Moti [DEMO]",
+    "species": "Canine",
+    "breed": "Indian Pariah",
+    "gender": "Male",
+    "approxAge": "2 Years",
+    "coatColor": "Tan & White",
+    "ulb": "Bhubaneswar",
+    "ward": "Ward 27 — Jayadev Vihar",
+    "lat": 20.2989,
+    "lng": 85.8224,
+    "lastReportedLocation": {
+      "address": "Jayadev Vihar Square Lane 2, Ward 27, Bhubaneswar",
+      "lat": 20.2989,
+      "lng": 85.8224,
+      "reportedAt": "2026-11-29T16:28:47.229Z",
+      "reportedBy": "Ward 27 Volunteer [DEMO]",
+      "source": "Voluntary Citizen Sighting"
+    },
+    "photoUrl": "assets/images/hero-community-dog.jpg",
+    "abcStatus": "Sterilized",
+    "earNotchVerified": true,
+    "arvStatus": "Vaccinated",
+    "arvExpiryDate": "2026-12-13",
+    "microchipId": "IND-OD-900218332",
+    "riskLevel": "Low",
+    "aiVerificationStatus": "Verified",
+    "aiConfidence": 94.1,
+    "vetVerification": {
+      "verified": true,
+      "officerName": "Dr. Subhashree Patnaik",
+      "ovcBadgeId": "OVC-OD-2041",
+      "verifiedAt": "2026-11-25T09:18:47.229Z"
+    },
+    "caretakerNgo": "Pawsitive Odisha Foundation",
+    "vetOfficer": "Dr. Subhashree Patnaik",
+    "replacedTags": [],
+    "medicalHistory": [
+      {
+        "id": "e42f16bd-01ed-4ccc-889b-4b3f4f465cc0",
+        "date": "2025-12-14",
+        "type": "ARV Primary + ABC",
+        "notes": "Orchidectomy completed; booster due in 14 days.",
+        "vetName": "Dr. Subhashree Patnaik",
+        "ovcBadgeId": "OVC-OD-2041",
+        "facility": "BMC ABC Centre, Mancheswar"
+      }
+    ],
+    "createdAt": "2026-11-25T09:18:47.229Z",
+    "isDemo": true
+  },
+  {
+    "id": "25566928-dc28-4b5b-803d-5b58c615f44d",
+    "tagId": "OD-BMC-00003",
+    "name": "Tara [DEMO]",
+    "species": "Canine",
+    "breed": "Indian Pariah",
+    "gender": "Female",
+    "approxAge": "2.2 Years",
+    "coatColor": "Brown",
+    "ulb": "Bhubaneswar",
+    "ward": "Ward 18 — Unit 4 / Master Canteen",
+    "lat": 20.2752,
+    "lng": 85.8398,
+    "lastReportedLocation": {
+      "address": "Unit 4 Market Gate, Ward 18, Bhubaneswar",
+      "lat": 20.2752,
+      "lng": 85.8398,
+      "reportedAt": "2026-11-29T18:23:47.229Z",
+      "reportedBy": "Citizen App Upload [DEMO]",
+      "source": "Voluntary Citizen Sighting"
+    },
+    "photoUrl": "assets/images/vet-care.jpg",
+    "abcStatus": "Pending",
+    "earNotchVerified": false,
+    "arvStatus": "Unvaccinated",
+    "arvExpiryDate": "Pending Primary Dose",
+    "microchipId": "IND-OD-900305991",
+    "riskLevel": "Moderate",
+    "aiVerificationStatus": "Pending Review",
+    "aiConfidence": 82.7,
+    "vetVerification": {
+      "verified": false,
+      "officerName": "Dr. Subhashree Patnaik",
+      "ovcBadgeId": "OVC-OD-2041",
+      "verifiedAt": "2026-11-26T23:38:47.229Z"
+    },
+    "caretakerNgo": "BMC Rapid Care Cell",
+    "vetOfficer": "Dr. Subhashree Patnaik",
+    "replacedTags": [],
+    "medicalHistory": [
+      {
+        "id": "0620b1e0-093a-41a8-92c8-08116d308365",
+        "date": "2026-11-28",
+        "type": "Intake Triage",
+        "notes": "Tagged during Unit 4 survey; scheduled for ARV & ABC OT.",
+        "vetName": "Dr. Subhashree Patnaik",
+        "ovcBadgeId": "OVC-OD-2041",
+        "facility": "Ward 18 Mobile Van"
+      }
+    ],
+    "createdAt": "2026-11-26T23:38:47.229Z",
+    "isDemo": true
+  },
+  {
+    "id": "6fa34aeb-2321-4979-8e9f-e3f14aab300f",
+    "tagId": "OD-CMC-00004",
+    "name": "Gauri [DEMO]",
+    "species": "Canine",
+    "breed": "Indian Pariah",
+    "gender": "Female",
+    "approxAge": "2.5 Years",
+    "coatColor": "Fawn & White",
+    "ulb": "Cuttack",
+    "ward": "Ward 16 — Badambadi",
+    "lat": 20.4538,
+    "lng": 85.8871,
+    "lastReportedLocation": {
+      "address": "Badambadi Bus Stand East Gate, Ward 16, Cuttack",
+      "lat": 20.4538,
+      "lng": 85.8871,
+      "reportedAt": "2026-11-29T17:38:47.229Z",
+      "reportedBy": "Mahanadi Animal Aid [DEMO]",
+      "source": "Voluntary Field Sighting"
+    },
+    "photoUrl": "assets/images/hero-community-dog.jpg",
+    "abcStatus": "Sterilized",
+    "earNotchVerified": true,
+    "arvStatus": "Due Soon",
+    "arvExpiryDate": "2026-12-08",
+    "microchipId": "IND-OD-900389114",
+    "riskLevel": "Elevated",
+    "aiVerificationStatus": "Verified",
+    "aiConfidence": 91.5,
+    "vetVerification": {
+      "verified": true,
+      "officerName": "Dr. Biswajit Mohanty",
+      "ovcBadgeId": "OVC-OD-1892",
+      "verifiedAt": "2026-11-26T03:38:47.229Z"
+    },
+    "caretakerNgo": "Mahanadi Animal Aid",
+    "vetOfficer": "Dr. Biswajit Mohanty",
+    "replacedTags": [],
+    "medicalHistory": [
+      {
+        "id": "709a487c-17df-4b54-b0dc-231a5a0c66c8",
+        "date": "2026-07-19",
+        "type": "Minor Paw Laceration Care",
+        "notes": "Antiseptic dressing & 3-day antibiotic course.",
+        "vetName": "Dr. Biswajit Mohanty",
+        "ovcBadgeId": "OVC-OD-1892",
+        "facility": "CMC Veterinary Polyclinic"
+      },
+      {
+        "id": "a5fbb33a-55f2-4fe3-b4d8-d3f57d9de511",
+        "date": "2025-12-08",
+        "type": "Primary ARV & ABC",
+        "notes": "Ovariohysterectomy + Raksharab dose; booster due in 9 days.",
+        "vetName": "Dr. Biswajit Mohanty",
+        "ovcBadgeId": "OVC-OD-1892",
+        "facility": "CMC ABC Unit, Pratap Nagari"
+      }
+    ],
+    "createdAt": "2026-11-26T03:38:47.229Z",
+    "isDemo": true
+  },
+  {
+    "id": "64b3d792-67c2-41a6-961f-32eac2915f41",
+    "tagId": "OD-PURI-00005",
+    "name": "Kalia [DEMO]",
+    "species": "Canine",
+    "breed": "Mixed Pariah",
+    "gender": "Male",
+    "approxAge": "4 Years",
+    "coatColor": "Black & Tan",
+    "ulb": "Puri",
+    "ward": "Ward 11 — Grand Road",
+    "lat": 19.8049,
+    "lng": 85.818,
+    "lastReportedLocation": {
+      "address": "Grand Road / Dolamandap Sahi, Ward 11, Puri",
+      "lat": 19.8049,
+      "lng": 85.818,
+      "reportedAt": "2026-11-29T14:38:47.229Z",
+      "reportedBy": "Shreekhetra Jeeva Raksha [DEMO]",
+      "source": "Voluntary Field Sighting"
+    },
+    "photoUrl": "assets/images/vet-care.jpg",
+    "abcStatus": "Sterilized",
+    "earNotchVerified": true,
+    "arvStatus": "Vaccinated",
+    "arvExpiryDate": "2027-07-07",
+    "microchipId": "IND-OD-900074520",
+    "riskLevel": "Low",
+    "aiVerificationStatus": "Verified",
+    "aiConfidence": 95.8,
+    "vetVerification": {
+      "verified": true,
+      "officerName": "Dr. Ananya Dash",
+      "ovcBadgeId": "OVC-OD-2110",
+      "verifiedAt": "2026-11-24T04:58:47.229Z"
+    },
+    "caretakerNgo": "Shreekhetra Jeeva Raksha",
+    "vetOfficer": "Dr. Ananya Dash",
+    "replacedTags": [],
+    "medicalHistory": [
+      {
+        "id": "724d6f95-ea38-4e0e-ad94-415af3ca36c3",
+        "date": "2026-06-05",
+        "type": "Annual ARV Booster",
+        "notes": "Mass immunization camp; calm temperament.",
+        "vetName": "Dr. Ananya Dash",
+        "ovcBadgeId": "OVC-OD-2110",
+        "facility": "Puri Municipal Vet Camp"
+      }
+    ],
+    "createdAt": "2026-11-24T04:58:47.229Z",
+    "isDemo": true
+  },
+  {
+    "id": "4b754d80-2f12-4c0c-b8fa-bd5e45d3a6aa",
+    "tagId": "OD-SMC-00006",
+    "name": "Shera [DEMO]",
+    "species": "Canine",
+    "breed": "Indian Pariah",
+    "gender": "Male",
+    "approxAge": "3 Years",
+    "coatColor": "Brindle Brown",
+    "ulb": "Sambalpur",
+    "ward": "Ward 19 — Dhanupali",
+    "lat": 21.4669,
+    "lng": 83.9812,
+    "lastReportedLocation": {
+      "address": "Dhanupali Chowk Mandi Road, Ward 19, Sambalpur",
+      "lat": 21.4669,
+      "lng": 83.9812,
+      "reportedAt": "2026-11-29T13:08:47.229Z",
+      "reportedBy": "Hirakud Animal Shelter [DEMO]",
+      "source": "Voluntary Field Sighting"
+    },
+    "photoUrl": "assets/images/passport-dog-1.jpg",
+    "abcStatus": "Sterilized",
+    "earNotchVerified": true,
+    "arvStatus": "Vaccinated",
+    "arvExpiryDate": "2027-04-18",
+    "microchipId": "IND-OD-900193440",
+    "riskLevel": "Low",
+    "aiVerificationStatus": "Verified",
+    "aiConfidence": 93,
+    "vetVerification": {
+      "verified": true,
+      "officerName": "Dr. Manoranjan Sahu",
+      "ovcBadgeId": "OVC-OD-1750",
+      "verifiedAt": "2026-11-25T00:58:47.229Z"
+    },
+    "caretakerNgo": "Hirakud Animal Shelter",
+    "vetOfficer": "Dr. Manoranjan Sahu",
+    "replacedTags": [],
+    "medicalHistory": [
+      {
+        "id": "eee2f675-a77a-45f4-8925-cc0b94146311",
+        "date": "2026-03-21",
+        "type": "Annual ARV + Deworming",
+        "notes": "Healthy coat; vaccinated on schedule.",
+        "vetName": "Dr. Manoranjan Sahu",
+        "ovcBadgeId": "OVC-OD-1750",
+        "facility": "SMC Veterinary Polyclinic"
+      }
+    ],
+    "createdAt": "2026-11-25T00:58:47.229Z",
+    "isDemo": true
+  },
+  {
+    "id": "6295f29a-a229-40c7-9825-911fbde886ff",
+    "tagId": "OD-RMC-00007",
+    "name": "Chotu [DEMO]",
+    "species": "Canine",
+    "breed": "Indian Pariah",
+    "gender": "Male",
+    "approxAge": "1.8 Years",
+    "coatColor": "Light Cream",
+    "ulb": "Rourkela",
+    "ward": "Ward 28 — Sector 19",
+    "lat": 22.253,
+    "lng": 84.8641,
+    "lastReportedLocation": {
+      "address": "Sector 19 Market Block B, Ward 28, Rourkela",
+      "lat": 22.253,
+      "lng": 84.8641,
+      "reportedAt": "2026-11-29T16:48:47.229Z",
+      "reportedBy": "Steel City NGO Volunteer [DEMO]",
+      "source": "Voluntary Field Sighting"
+    },
+    "photoUrl": "assets/images/rescue-team.jpg",
+    "abcStatus": "Pending",
+    "earNotchVerified": false,
+    "arvStatus": "Unknown",
+    "arvExpiryDate": "Status Unknown",
+    "microchipId": "IND-OD-900512770",
+    "riskLevel": "Moderate",
+    "aiVerificationStatus": "Flagged",
+    "aiConfidence": 76.2,
+    "vetVerification": {
+      "verified": false,
+      "officerName": "Dr. Rajesh Panda",
+      "ovcBadgeId": "OVC-OD-2209",
+      "verifiedAt": "2026-11-27T14:38:47.229Z"
+    },
+    "caretakerNgo": "Steel City Stray Welfare",
+    "vetOfficer": "Dr. Rajesh Panda",
+    "replacedTags": [],
+    "medicalHistory": [
+      {
+        "id": "e221c088-06b3-4c3e-976e-1875ec7ab471",
+        "date": "2026-11-24",
+        "type": "Rescue Intake Examination",
+        "notes": "Mild mange treated; pending ARV and ABC OT.",
+        "vetName": "Dr. Rajesh Panda",
+        "ovcBadgeId": "OVC-OD-2209",
+        "facility": "RMC Sector 19 Clinic"
+      }
+    ],
+    "createdAt": "2026-11-27T14:38:47.229Z",
+    "isDemo": true
+  }
+]

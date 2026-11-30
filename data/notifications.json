@@ -1,0 +1,32 @@
+[
+  {
+    "id": "adec7497-ebb9-4d95-9674-ce5a62a6049b",
+    "level": "critical",
+    "ulb": "Cuttack",
+    "title": "Critical Zoonotic Alert — Badambadi Ward 16 [DEMO]",
+    "message": "26 bite exposures in 30 days & 1 suspected rabies capture active. Ring vaccination recommended.",
+    "read": false,
+    "createdAt": "2026-11-29T19:38:47.229Z",
+    "isDemo": true
+  },
+  {
+    "id": "03f8bdb1-0f1a-44c0-8d29-8caee601544c",
+    "level": "warning",
+    "ulb": "Bhubaneswar",
+    "title": "Upcoming ARV Boosters — Ward 27 [DEMO]",
+    "message": "2 registered animals have ARV boosters due within 15 days.",
+    "read": false,
+    "createdAt": "2026-11-29T18:28:47.229Z",
+    "isDemo": true
+  },
+  {
+    "id": "e7c10b7f-eed8-4e70-9a36-ce40eb44f439",
+    "level": "info",
+    "ulb": "Bhubaneswar",
+    "title": "Cold-Chain ARV Batch #OD-ARV-884 Verified [DEMO]",
+    "message": "4,860 doses verified at 4.2°C across BMC Mancheswar Polyclinic.",
+    "read": true,
+    "createdAt": "2026-11-29T14:38:47.229Z",
+    "isDemo": true
+  }
+]

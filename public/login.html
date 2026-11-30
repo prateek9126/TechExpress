@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operator Sign In — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/command-center.css">
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="key-round" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          Operator Authentication &amp; Role Access
+        </h1>
+        <p class="cc-page-sub">JWT + bcrypt role-based authentication backed by data/users.json</p>
+      </div>
+      <a href="register.html" class="btn btn-teal"><i data-lucide="user-plus"></i> Create New Account</a>
+    </div>
+
+    <section class="cc-grid-equal" style="align-items:start;">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="lock"></i> Sign In with Official Credentials</h2>
+          <span class="status-badge status-navy">JWT Auth</span>
+        </div>
+        <form id="cc-login-form" class="cc-panel-body">
+          <div class="form-field">
+            <label class="form-label" for="login-email">Official Email *</label>
+            <input type="email" id="login-email" class="input" placeholder="admin@pawrakshak.odisha.gov.in" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="login-password">Password *</label>
+            <input type="password" id="login-password" class="input" placeholder="Enter password" required>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-navy"><i data-lucide="log-in"></i> Sign In</button>
+            <a href="register.html" class="btn">Register New Operator</a>
+          </div>
+        </form>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="users-round"></i> Demo Role Quick-Fill [DEMO]</h2>
+          <span class="status-badge status-green">Password: Demo@1234</span>
+        </div>
+        <div class="table-wrap">
+          <table class="cc-table">
+            <thead>
+              <tr><th>Role</th><th>Operator Name</th><th>Email</th><th>Action</th></tr>
+            </thead>
+            <tbody id="demo-accounts-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/auth.js"></script>
+</body>
+</html>

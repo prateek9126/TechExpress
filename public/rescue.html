@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rescue Operations Dispatch — PawRakshak AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/command-center.css">
+</head>
+<body>
+  <div id="cc-header-host"></div>
+
+  <main class="cc-main">
+    <div class="cc-page-bar">
+      <div>
+        <h1 class="cc-page-title">
+          <i data-lucide="siren" style="width:22px;height:22px;color:var(--teal-600);"></i>
+          Rescue Operations &amp; Rapid Dispatch Command
+        </h1>
+        <p class="cc-page-sub">Incoming citizen complaints, rescue unit proximity mapping, municipal officer approval &amp; chronological timeline</p>
+      </div>
+      <div class="cc-toolbar">
+        <select id="res-ulb-filter" class="select" style="width:auto;">
+          <option value="ALL">All Odisha ULBs</option>
+          <option value="Bhubaneswar">Bhubaneswar</option>
+          <option value="Cuttack">Cuttack</option>
+          <option value="Puri">Puri</option>
+          <option value="Sambalpur">Sambalpur</option>
+          <option value="Rourkela">Rourkela</option>
+        </select>
+        <a href="report.html" class="btn btn-navy"><i data-lucide="plus"></i> Citizen Incident Portal</a>
+      </div>
+    </div>
+
+    <!-- 4-Card Rescue Telemetry Strip -->
+    <section class="cc-kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+      <div class="cc-kpi-card orange">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Open Complaints</span>
+          <span class="cc-kpi-icon"><i data-lucide="inbox"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="res-kpi-open">—</div>
+        <div class="cc-kpi-meta">Awaiting / Active Dispatch</div>
+      </div>
+      <div class="cc-kpi-card red">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Critical Priority</span>
+          <span class="cc-kpi-icon"><i data-lucide="alert-octagon"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="res-kpi-crit">—</div>
+        <div class="cc-kpi-meta">Immediate Bite / Distress</div>
+      </div>
+      <div class="cc-kpi-card teal">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Active Missions</span>
+          <span class="cc-kpi-icon"><i data-lucide="truck"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="res-kpi-active">—</div>
+        <div class="cc-kpi-meta">En Route / On Site / Pending</div>
+      </div>
+      <div class="cc-kpi-card green">
+        <div class="cc-kpi-head">
+          <span class="cc-kpi-label">Completed Rescues</span>
+          <span class="cc-kpi-icon"><i data-lucide="check-circle-2"></i></span>
+        </div>
+        <div class="cc-kpi-val" id="res-kpi-done">—</div>
+        <div class="cc-kpi-meta">Verified Closed Operations</div>
+      </div>
+    </section>
+
+    <!-- Top Cockpit: Incoming Complaints + Live Incident & Rescue Team Map -->
+    <section class="cc-grid-equal" style="align-items:start;">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="file-warning"></i> Incoming Complaints (complaints.json)</h2>
+          <span class="status-badge status-orange" id="cmp-count">0</span>
+        </div>
+        <div class="table-wrap" style="max-height:380px;overflow-y:auto;">
+          <table class="cc-table">
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Location</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Select</th>
+              </tr>
+            </thead>
+            <tbody id="res-complaints-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="gis-map-shell">
+        <div class="gis-map-header">
+          <div>
+            <strong style="font-size:12.5px;color:var(--navy-900);display:flex;align-items:center;gap:6px;" id="res-map-title">
+              <i data-lucide="navigation" style="width:15px;height:15px;color:var(--teal-600);"></i>
+              DISPATCH MAP &mdash; SELECTED INCIDENT &amp; RESCUE TEAMS
+            </strong>
+            <div style="font-size:11px;color:var(--text-muted);" id="res-map-sub">Select any complaint on the left to compute squad distances</div>
+          </div>
+          <div class="gis-legend">
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#dc2626;"></span> Incident</span>
+            <span class="gis-legend-item"><span class="gis-dot" style="background:#0d9488;"></span> Rescue Team</span>
+          </div>
+        </div>
+        <div id="res-dispatch-map" style="width:100%;height:340px;background:#eef2f6;"></div>
+      </article>
+    </section>
+
+    <!-- Middle Cockpit: Available Rescue Teams + Incident Timeline -->
+    <section class="cc-grid-equal" style="align-items:start;">
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="users"></i> Rescue Teams &amp; Squad Assignment</h2>
+          <span class="status-badge status-navy" id="res-selected-badge">No Incident Selected</span>
+        </div>
+        <div class="table-wrap">
+          <table class="cc-table">
+            <thead>
+              <tr>
+                <th>Rescue Squad</th>
+                <th>ULB &amp; Status</th>
+                <th>Est. Distance</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="res-teams-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="cc-panel">
+        <div class="cc-panel-header">
+          <h2 class="cc-panel-title"><i data-lucide="git-commit-vertical"></i> Operation &amp; Incident Timeline</h2>
+          <span class="status-badge status-teal" id="res-timeline-code">&mdash;</span>
+        </div>
+        <div class="cc-panel-body" id="res-timeline-body">
+          Select an incoming complaint or active mission to view its chronological dispatch timeline.
+        </div>
+      </article>
+    </section>
+
+    <!-- Bottom: Active Rescue Operations & Municipal Approval Table -->
+    <section class="cc-panel">
+      <div class="cc-panel-header">
+        <h2 class="cc-panel-title"><i data-lucide="clipboard-check"></i> Rescue Operations Ledger &amp; Municipal Approvals (rescueOperations.json)</h2>
+        <span class="status-badge status-navy" id="ops-count">0 Missions</span>
+      </div>
+      <div class="table-wrap">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th>Mission Code</th>
+              <th>Squad &amp; Animal Location</th>
+              <th>Priority</th>
+              <th>Municipal Approval</th>
+              <th>Operation Status</th>
+              <th>Controls</th>
+            </tr>
+          </thead>
+          <tbody id="res-ops-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="cc-footer-host"></div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/command-chrome.js"></script>
+  <script src="js/pages/rescue.js"></script>
+</body>
+</html>

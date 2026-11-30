@@ -1,0 +1,62 @@
+[
+  {
+    "id": "5776055b-3b88-469f-8c66-c9eec0ed1d77",
+    "name": "Command Administrator (DEMO)",
+    "email": "admin@pawrakshak.odisha.gov.in",
+    "passwordHash": "$2a$10$X.LIMEoO3G0vJg6OnKLE7uSm8dnF.qDA8wY4Nj/Jz9h/7V6UBdQB.",
+    "role": "admin",
+    "ulb": "Bhubaneswar",
+    "phone": "9437000101",
+    "badgeId": "HUD-OD-ADM-01",
+    "isDemo": true,
+    "createdAt": "2026-11-19T19:58:47.229Z"
+  },
+  {
+    "id": "e1bb8ea0-aebc-43ba-a2b4-23803678748a",
+    "name": "BMC Nodal Officer (DEMO)",
+    "email": "municipal@pawrakshak.odisha.gov.in",
+    "passwordHash": "$2a$10$X.LIMEoO3G0vJg6OnKLE7uSm8dnF.qDA8wY4Nj/Jz9h/7V6UBdQB.",
+    "role": "municipal_officer",
+    "ulb": "Bhubaneswar",
+    "phone": "9437000102",
+    "badgeId": "BMC-NODAL-04",
+    "isDemo": true,
+    "createdAt": "2026-11-21T11:58:47.229Z"
+  },
+  {
+    "id": "af7c1f20-acf9-4c3c-ba3a-538c61c67562",
+    "name": "Dr. Subhashree Patnaik (DEMO Vet)",
+    "email": "vet@pawrakshak.odisha.gov.in",
+    "passwordHash": "$2a$10$X.LIMEoO3G0vJg6OnKLE7uSm8dnF.qDA8wY4Nj/Jz9h/7V6UBdQB.",
+    "role": "veterinarian",
+    "ulb": "Bhubaneswar",
+    "phone": "9437000103",
+    "badgeId": "OVC-OD-2041",
+    "isDemo": true,
+    "createdAt": "2026-11-22T21:18:47.229Z"
+  },
+  {
+    "id": "b198b363-a645-4af2-8a9b-54c4a212746d",
+    "name": "Pawsitive Odisha Rescue Lead (DEMO)",
+    "email": "ngo@pawrakshak.odisha.gov.in",
+    "passwordHash": "$2a$10$X.LIMEoO3G0vJg6OnKLE7uSm8dnF.qDA8wY4Nj/Jz9h/7V6UBdQB.",
+    "role": "ngo_rescue",
+    "ulb": "Bhubaneswar",
+    "phone": "9437000104",
+    "badgeId": "AWBI-OD-118",
+    "isDemo": true,
+    "createdAt": "2026-11-23T22:18:47.229Z"
+  },
+  {
+    "id": "53c6330b-66a5-45c1-bc5f-87f852e7249c",
+    "name": "Satyajit Nayak (DEMO Citizen)",
+    "email": "citizen@pawrakshak.odisha.gov.in",
+    "passwordHash": "$2a$10$X.LIMEoO3G0vJg6OnKLE7uSm8dnF.qDA8wY4Nj/Jz9h/7V6UBdQB.",
+    "role": "citizen",
+    "ulb": "Bhubaneswar",
+    "phone": "9861000105",
+    "badgeId": "CIT-OD-901",
+    "isDemo": true,
+    "createdAt": "2026-11-26T08:38:47.229Z"
+  }
+]
