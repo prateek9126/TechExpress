@@ -755,6 +755,10 @@ svg.lucide {
   margin-bottom: 16px;
 }
 
+.cc-kpi-grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .cc-kpi-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-light);
@@ -1477,6 +1481,9 @@ svg.lucide {
   .cc-kpi-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .cc-kpi-grid.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .cc-grid-2,
   .cc-grid-equal,
   .cc-grid-3 {
@@ -1487,9 +1494,20 @@ svg.lucide {
 @media (max-width: 900px) {
   .cc-header-top {
     padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .cc-brand {
+    flex: 1 1 100%;
+  }
+  .cc-header-right {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
   }
   .cc-mobile-toggle {
     display: inline-flex;
+    margin-left: auto;
   }
   .cc-nav-wrap {
     display: none;
@@ -1517,7 +1535,8 @@ svg.lucide {
 }
 
 @media (max-width: 680px) {
-  .cc-kpi-grid {
+  .cc-kpi-grid,
+  .cc-kpi-grid.cols-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .form-row {

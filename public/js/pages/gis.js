@@ -416,14 +416,32 @@ document.addEventListener('DOMContentLoaded', () => {
     renderMapLayers();
   });
 
-  fullscreenBtn?.addEventListener('click', () => {
-    const isFs = mapShell.classList.toggle('fullscreen');
+  const exitFullscreenBtn = document.getElementById('btn-exit-fullscreen-map');
+
+  function setMapFullscreen(enable) {
+    const isFs = Boolean(enable);
+    mapShell.classList.toggle('fullscreen', isFs);
     fullscreenBtn.classList.toggle('btn-active-toggle', isFs);
     fullscreenBtn.innerHTML = isFs
       ? '<i data-lucide="minimize"></i> Exit Fullscreen'
       : '<i data-lucide="maximize"></i> Fullscreen';
+    if (exitFullscreenBtn) {
+      exitFullscreenBtn.style.display = isFs ? 'inline-flex' : 'none';
+    }
     window.PawChrome.refreshIcons();
     setTimeout(() => map.invalidateSize(), 180);
+  }
+
+  fullscreenBtn?.addEventListener('click', () => {
+    setMapFullscreen(!mapShell.classList.contains('fullscreen'));
+  });
+
+  exitFullscreenBtn?.addEventListener('click', () => setMapFullscreen(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mapShell.classList.contains('fullscreen')) {
+      setMapFullscreen(false);
+    }
   });
 
   document.getElementById('btn-reset-map')?.addEventListener('click', () => {
@@ -440,10 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
     heatmapBtn.innerHTML = '<i data-lucide="flame"></i> Risk Heatmap';
     rescueBtn.classList.add('btn-active-toggle');
     vetsBtn.classList.add('btn-active-toggle');
-    mapShell.classList.remove('fullscreen');
-    fullscreenBtn.classList.remove('btn-active-toggle');
-    fullscreenBtn.innerHTML = '<i data-lucide="maximize"></i> Fullscreen';
-    window.PawChrome.refreshIcons();
+    setMapFullscreen(false);
     map.setView([20.2961, 85.8245], 14);
     setTimeout(() => map.invalidateSize(), 120);
     renderMapLayers();
