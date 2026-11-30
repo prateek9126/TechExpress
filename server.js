@@ -59,4 +59,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, bootstrap };
+module.exports = app;
